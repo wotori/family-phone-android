@@ -16,8 +16,14 @@ import static io.wotori.family.Art.Shape.*;
 
 public final class MainActivity extends Activity {
     static final int INK=0xff173337, GREEN=0xff007663, PAPER=0xfff6f6ee, WHITE=0xffffffff;
-    static final String[] NAMES={"Мама","Папа"};
-    static final String[] TO={"маме","папе"};
+    @Override protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(Languages.wrap(base));
+    }
+
+    String name(int id) { return getString(id==0 ? R.string.mom : R.string.dad); }
+    String to(int id) { return getString(id==0 ? R.string.to_mom : R.string.to_dad); }
+    String from(int id) { return getString(id==0 ? R.string.from_mom : R.string.from_dad); }
+
     private int who;
     private Notes notes;
     private Kiosk kiosk;
@@ -130,28 +136,28 @@ public final class MainActivity extends Activity {
         body.removeAllViews();
         LinearLayout top=row();
         top.addView(new Art(this,WAVE),dp(30),dp(30));
-        TextView title=label("Рядом",24,INK,true);
+        TextView title=label(getString(R.string.app_name),24,INK,true);
         title.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
         title.setPadding(dp(8),0,0,0);
         top.addView(title,new LinearLayout.LayoutParams(0,-1,1));
         Art lock=new Art(this,LOCK);
         lock.setPadding(dp(11),dp(11),dp(11),dp(11));
-        lock.setContentDescription("Для родителей");
+        lock.setContentDescription(getString(R.string.parents));
         clickable(lock,this::settings);
         top.addView(lock,dp(48),dp(48));
         band(top,48,0);
         LinearLayout people=row();
         for(int i=0;i<2;i++){
             int id=i;
-            tile(people,NAMES[i],i==0?MOM:DAD,WHITE,i,()->{who=id;home();});
+            tile(people,name(i),i==0?MOM:DAD,WHITE,i,()->{who=id;home();});
         }
         band(people,100,1);
-        band(label("Отправить "+TO[who],16,GREEN,true),30,0);
+        band(label(getString(R.string.send_to,to(who)),16,GREEN,true),30,0);
         LinearLayout upper=row(),lower=row();
-        tile(upper,"Голос",VOICE,0xffffc5a9,-1,()->record(false));
-        tile(upper,"Кружок",VIDEO,0xffb7dbfc,-1,()->record(true));
-        tile(lower,"Позвонить",PHONE,0xffa9e7cc,-1,this::call);
-        tile(lower,"Сообщения",PLAY,0xffe1d3fa,-1,this::messages);
+        tile(upper,getString(R.string.voice),VOICE,0xffffc5a9,-1,()->record(false));
+        tile(upper,getString(R.string.video),VIDEO,0xffb7dbfc,-1,()->record(true));
+        tile(lower,getString(R.string.call),PHONE,0xffa9e7cc,-1,this::call);
+        tile(lower,getString(R.string.messages),PLAY,0xffe1d3fa,-1,this::messages);
         band(upper,90,1);
         band(lower,90,1);
         status=label("",14,0xff546665,false);
@@ -160,9 +166,9 @@ public final class MainActivity extends Activity {
     }
 
     void updateStatus(){
-        String mode=kiosk.locked()?"Киоск · пробные звонки":parents.live()?"Звонки по SIM":"Демо · без отправки";
+        String mode=kiosk.locked()?getString(R.string.mode_kiosk):parents.live()?getString(R.string.mode_live):getString(R.string.mode_demo);
         if(relay.enabled()){
-            mode=(parents.live()?"SIM":"Пробный звонок")+" · "+relay.status();
+            mode=getString(parents.live()?R.string.relay_live:R.string.relay_demo,relay.status());
         }
         status.setText(mode);
     }
@@ -186,8 +192,8 @@ public final class MainActivity extends Activity {
 
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] grants) {
         super.onRequestPermissionsResult(code,permissions,grants);
-        if(code==11) toast("Для звонка нажми кнопку ещё раз");
-        if(code==10) toast("Для записи нажми кнопку ещё раз");
+        if(code==11) toast(getString(R.string.tap_call));
+        if(code==10) toast(getString(R.string.tap_record));
     }
 
     @Override protected void onPause() {

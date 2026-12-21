@@ -43,14 +43,14 @@ final class Kiosk {
             restore();
         }catch(RuntimeException e){
             exit();
-            a.toast("Киоск не включился");
+            a.toast(a.getString(R.string.kiosk_failed));
         }
     }
 
     void restore() {
         if(!enabled() || locked() || !policy.isLockTaskPermitted(a.getPackageName()))return;
         if(a.getSystemService(android.app.KeyguardManager.class).isKeyguardLocked())return;
-        try{a.startLockTask();}catch(RuntimeException e){a.toast("Проверьте режим киоска");}
+        try{a.startLockTask();}catch(RuntimeException e){a.toast(a.getString(R.string.check_kiosk));}
     }
 
     void exit() {

@@ -29,7 +29,7 @@ final class Relay {
     private final Handler ui=new Handler(Looper.getMainLooper());
     private final SharedPreferences prefs;
     private boolean resumed, checking;
-    private String state="Проверка связи";
+    private int state=R.string.checking;
 
     Relay(MainActivity activity){
         a=activity;
@@ -38,7 +38,7 @@ final class Relay {
 
     boolean enabled(){return !address().isEmpty();}
     String address(){return prefs.getString("url","");}
-    String status(){return vpn()==null?"Нужен VPN":state;}
+    String status(){return vpn()==null?a.getString(R.string.need_vpn):a.getString(state);}
 
     private Cipher cipher(byte[] iv) throws Exception {
         String alias="family-relay";
@@ -69,7 +69,7 @@ final class Relay {
             byte[] blob=c.doFinal(key.getBytes(StandardCharsets.US_ASCII));
             prefs.edit().putString("url",url).putString("token",Base64.encodeToString(blob,Base64.NO_WRAP))
                     .putString("iv",Base64.encodeToString(c.getIV(),Base64.NO_WRAP)).apply();
-            state="Проверка связи";
+            state=R.string.checking;
             check();
             return true;
         } catch(Exception ex){return false;}
@@ -114,16 +114,16 @@ final class Relay {
     void send(File f,int who,boolean movie){
         String url=address();
         if(vpn()==null){
-            a.toast("Нужен VPN. Запись осталась в сообщениях");
+            a.toast(a.getString(R.string.offline_saved));
             return;
         }
-        a.toast("Отправляем…");
+        a.toast(a.getString(R.string.sending));
         IO.execute(()->{
             try {
                 post(url,"/out/"+who+"/"+(movie?"video":"voice"),f);
-                ui.post(()->{if(resumed)a.toast("Отправлено "+MainActivity.TO[who]);});
+                ui.post(()->{if(resumed)a.toast(a.getString(R.string.sent,a.to(who)));});
             } catch(Exception e){
-                ui.post(()->{if(resumed)a.toast("Нет подтверждения. Копия в сообщениях");});
+                ui.post(()->{if(resumed)a.toast(a.getString(R.string.no_ack));});
             }
         });
     }
@@ -177,11 +177,11 @@ final class Relay {
             try {
                 int parent=receive(url);
                 ui.post(()->{
-                    state="Шлюз доступен";
-                    if(parent>=0 && resumed)a.toast("Новое сообщение · "+MainActivity.NAMES[parent]);
+                    state=R.string.connected;
+                    if(parent>=0 && resumed)a.toast(a.getString(R.string.new_message,a.name(parent)));
                     finish(parent>=0?1000:30000);
                 });
-            }catch(Exception e){ui.post(()->{state="Нет связи";finish(30000);});}
+            }catch(Exception e){ui.post(()->{state=R.string.offline;finish(30000);});}
         });
     }
 

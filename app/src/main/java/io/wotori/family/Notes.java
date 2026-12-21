@@ -57,13 +57,13 @@ final class Notes {
         int token=generation;
         draft=new File(a.getCacheDir(),movie?"draft.mp4":"draft.m4a");
         LinearLayout pane=pane();
-        TextView time=a.label("Подготовка…",18,INK,true);
+        TextView time=a.label(a.getString(R.string.preparing),18,INK,true);
         if(movie){
             texture(pane,token,t->openCamera(token,t,time));
         }else pane.addView(new Art(a,Art.Shape.VOICE),a.dp(80),a.dp(80));
         pane.addView(time,-1,a.dp(54));
-        pane.addView(a.action("Стоп",0xffffb69b,this::stop),-1,-2);
-        show((movie?"Кружок":"Голос")+" · "+TO[who],pane);
+        pane.addView(a.action(a.getString(R.string.stop),0xffffb69b,this::stop),-1,-2);
+        show(a.getString(movie?R.string.video_to:R.string.voice_to,a.from(who)),pane);
         if(!movie) prepare(token,null,null,0,time);
     }
 
@@ -77,7 +77,7 @@ final class Notes {
         android.widget.ScrollView sc=new android.widget.ScrollView(a);
         sc.addView(p);
         dialog=new AlertDialog.Builder(a).setTitle(title).setView(sc)
-                .setNegativeButton("Закрыть",null).create();
+                .setNegativeButton(a.getString(R.string.close),null).create();
         dialog.setOnDismissListener(d->{ if(d==dialog) close(); });
         dialog.show();
     }
@@ -200,7 +200,7 @@ final class Notes {
 
     private void stop(){
         if(!recording)return;
-        if(android.os.SystemClock.elapsedRealtime()-start<900){a.toast("Запиши хотя бы секунду");return;}
+        if(android.os.SystemClock.elapsedRealtime()-start<900){a.toast(a.getString(R.string.short_record));return;}
         recording=false;
         try{ recorder.stop(); }catch(RuntimeException e){fail(generation);return;}
         File f=draft;
@@ -212,16 +212,22 @@ final class Notes {
     void messages(int who) {
         parent=who;
         File[] files=directory(a,who).listFiles((dir,name)->name.endsWith(".mp4")||name.endsWith(".m4a"));
-        if(files==null||files.length==0){a.toast("Пока нет сообщений");return;}
+        if(files==null||files.length==0){a.toast(a.getString(R.string.empty));return;}
         Arrays.sort(files,Comparator.comparingLong(File::lastModified).reversed());
         String[] items=new String[files.length];
-        SimpleDateFormat fmt=new SimpleDateFormat("dd.MM  HH:mm",Locale.getDefault());
+        Locale locale=a.getResources().getConfiguration().getLocales().get(0);
+        String pattern=android.text.format.DateFormat.getBestDateTimePattern(locale,"MMddHHmm");
+        SimpleDateFormat fmt=new SimpleDateFormat(pattern,locale);
         for(int i=0;i<files.length;i++){
             String name=files[i].getName();
-            items[i]=(name.startsWith("in-")?"Вход. ":"Моё ")+(name.endsWith("mp4")?"видео":"аудио")+" · "+fmt.format(files[i].lastModified());
+            boolean movie=name.endsWith(".mp4");
+            String when=fmt.format(files[i].lastModified());
+            items[i]=name.startsWith("in-")
+                    ? a.getString(movie?R.string.received_video:R.string.received_voice,a.from(who),when)
+                    : a.getString(movie?R.string.my_video:R.string.my_voice,when);
         }
-        new AlertDialog.Builder(a).setTitle(NAMES[who]).setItems(items,(d,i)->play(files[i],false))
-                .setNegativeButton("Назад",null).show();
+        new AlertDialog.Builder(a).setTitle(a.name(who)).setItems(items,(d,i)->play(files[i],false))
+                .setNegativeButton(a.getString(R.string.back),null).show();
     }
 
     static File directory(Context c,int who) {
@@ -235,7 +241,7 @@ final class Notes {
         if(review)draft=f;
         int token=generation;
         LinearLayout p=pane();
-        TextView replay=a.action("Загрузка…",0xffb7dbfc,()->{});
+        TextView replay=a.action(a.getString(R.string.loading),0xffb7dbfc,()->{});
         replay.setEnabled(false);
         boolean movie=f.getName().endsWith(".mp4");
         if(movie) texture(p,token,t->load(token,f,t,replay));
@@ -243,29 +249,29 @@ final class Notes {
         p.addView(replay,-1,-2);
         if(review){
             boolean connected=a.relay.enabled();
-            TextView save=a.action(connected?"Отправить "+TO[parent]:"Сохранить в демо",0xffa9e7cc,()->{
+            TextView save=a.action(connected?a.getString(R.string.send_to,a.to(parent)):a.getString(R.string.save_demo),0xffa9e7cc,()->{
                 File saved=new File(directory(a,parent),"local-"+UUID.randomUUID()+(movie?".mp4":".m4a"));
                 if(!f.renameTo(saved)){
-                    a.toast("Не удалось сохранить");return;
+                    a.toast(a.getString(R.string.save_failed));return;
                 }
                 draft=null;close();
                 if(connected)a.relay.send(saved,parent,movie);
-                else a.toast("Сохранено на телефоне");
+                else a.toast(a.getString(R.string.saved));
             });
             p.addView(save,-1,-2);
         }else {
             if(a.relay.enabled() && f.getName().startsWith("local-")){
-                p.addView(a.action("Отправить "+TO[parent],0xffa9e7cc,()->
-                        new AlertDialog.Builder(a).setTitle("Отправить "+TO[parent]+"?")
-                                .setMessage("Если запись уже отправлена, она придёт ещё раз.")
-                                .setNegativeButton("Нет",null)
-                                .setPositiveButton("Да",(d,i)->{close();a.relay.send(f,parent,movie);}).show()),-1,-2);
+                p.addView(a.action(a.getString(R.string.send_to,a.to(parent)),0xffa9e7cc,()->
+                        new AlertDialog.Builder(a).setTitle(a.getString(R.string.resend,a.to(parent)))
+                                .setMessage(a.getString(R.string.duplicate))
+                                .setNegativeButton(a.getString(R.string.no),null)
+                                .setPositiveButton(a.getString(R.string.yes),(d,i)->{close();a.relay.send(f,parent,movie);}).show()),-1,-2);
             }
-            p.addView(a.action("Удалить",0xffffc5a9,()->new AlertDialog.Builder(a)
-                .setMessage("Удалить запись с телефона?").setNegativeButton("Назад",null)
-                .setPositiveButton("Удалить",(d,i)->{close();if(!f.delete())a.toast("Не удалось удалить");}).show()),-1,-2);
+            p.addView(a.action(a.getString(R.string.delete),0xffffc5a9,()->new AlertDialog.Builder(a)
+                .setMessage(a.getString(R.string.delete_confirm)).setNegativeButton(a.getString(R.string.back),null)
+                .setPositiveButton(a.getString(R.string.delete),(d,i)->{close();if(!f.delete())a.toast(a.getString(R.string.delete_failed));}).show()),-1,-2);
         }
-        show(review?"Запись · "+TO[parent]:NAMES[parent],p);
+        show(review?a.getString(R.string.review,a.from(parent)):a.name(parent),p);
         if(!movie)load(token,f,null,replay);
     }
 
@@ -281,11 +287,11 @@ final class Notes {
             player.setOnPreparedListener(mp->{
                 if(token!=generation)return;
                 button.setEnabled(true);
-                button.setText("Пауза");
-                mp.setOnCompletionListener(done->button.setText("Ещё раз"));
+                button.setText(a.getString(R.string.pause));
+                mp.setOnCompletionListener(done->button.setText(a.getString(R.string.replay)));
                 a.clickable(button,()->{
-                    if(mp.isPlaying()){mp.pause();button.setText("Продолжить");}
-                    else {mp.start();button.setText("Пауза");}
+                    if(mp.isPlaying()){mp.pause();button.setText(a.getString(R.string.resume));}
+                    else {mp.start();button.setText(a.getString(R.string.pause));}
                 });
                 mp.start();
             });
@@ -297,7 +303,7 @@ final class Notes {
     private void fail(int token) {
         if(token!=generation)return;
         close();
-        a.toast("Не удалось открыть запись. Проверь камеру и микрофон");
+        a.toast(a.getString(R.string.media_error));
     }
 
     void close() {

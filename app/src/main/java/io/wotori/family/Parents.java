@@ -67,7 +67,7 @@ final class Parents {
         p.setPadding(pad,pad,pad,0);
         sc.addView(p);
         active=new AlertDialog.Builder(a).setTitle(title).setView(sc)
-                .setNegativeButton("Назад",null).setPositiveButton(positive,null).create();
+                .setNegativeButton(a.getString(R.string.back),null).setPositiveButton(positive,null).create();
         active.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         active.show();
         return active;
@@ -77,92 +77,105 @@ final class Parents {
         boolean first=!prefs.contains("pin");
         LinearLayout p=a.column();
         int type=InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_VARIATION_PASSWORD;
-        EditText pin=field(p,"6 цифр",type,"");
-        EditText again=first?field(p,"Повторите PIN",type,""):null;
-        AlertDialog d=dialog(first?"Создайте PIN родителя":"PIN родителя",p,"Войти");
+        EditText pin=field(p,a.getString(R.string.pin_digits),type,"");
+        EditText again=first?field(p,a.getString(R.string.pin_repeat),type,""):null;
+        AlertDialog d=dialog(first?a.getString(R.string.pin_create):a.getString(R.string.pin_title),p,a.getString(R.string.unlock));
         d.getButton(-1).setOnClickListener(v->{
             long now=System.currentTimeMillis();
-            if(prefs.getLong("blocked",0)>now){a.toast("Подождите 30 секунд");return;}
+            if(prefs.getLong("blocked",0)>now){a.toast(a.getString(R.string.wait));return;}
             String s=pin.getText().toString();
             if(!s.matches("[0-9]{6}") || first&&!s.equals(again.getText().toString())){
-                pin.setError("Нужен одинаковый шестизначный PIN");return;
+                pin.setError(a.getString(first?R.string.pin_match:R.string.pin_invalid));return;
             }
             try {
                 byte[] code=proof(s,first);
                 if(!first && !MessageDigest.isEqual(code,Base64.decode(prefs.getString("pin",""),Base64.NO_WRAP))){
                     int attempts=prefs.getInt("errors",0)+1;
                     prefs.edit().putInt("errors",attempts%5).putLong("blocked",attempts>=5?now+30000:0).apply();
-                    pin.setText("");pin.setError("Неверный PIN");return;
+                    pin.setText("");pin.setError(a.getString(R.string.pin_wrong));return;
                 }
                 prefs.edit().putString("pin",Base64.encodeToString(code,Base64.NO_WRAP))
                         .remove("errors").remove("blocked").apply();
                 edit();
-            }catch(Exception e){a.toast("Хранилище ключей недоступно");}
+            }catch(Exception e){a.toast(a.getString(R.string.keystore_error));}
         });
     }
 
     private void edit(){
         LinearLayout p=a.column();
+        TextView caption=a.label(a.getString(R.string.language),16,INK,true);
+        Spinner languages=new Spinner(a);
+        languages.setId(android.view.View.generateViewId());
+        caption.setLabelFor(languages.getId());
+        languages.setPrompt(a.getString(R.string.language));
+        String[] labels={a.getString(R.string.system_language),"Русский","English","简体中文"};
+        ArrayAdapter<String> adapter=new ArrayAdapter<>(a,android.R.layout.simple_spinner_item,labels);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        languages.setAdapter(adapter);
+        languages.setSelection(Languages.selected(a));
+        p.addView(caption,-1,-2);
+        p.addView(languages,-1,a.dp(48));
         EditText[] numbers=new EditText[2];
-        for(int i=0;i<2;i++) numbers[i]=field(p,NAMES[i]+"   +…",InputType.TYPE_CLASS_PHONE,
+        for(int i=0;i<2;i++) numbers[i]=field(p,a.name(i)+"   +…",InputType.TYPE_CLASS_PHONE,
                 prefs.getString("tel"+i,""));
         CheckBox real=new CheckBox(a);
         real.setText(R.string.sim_calls);
         real.setChecked(prefs.getBoolean("real",false));
         p.addView(real,-1,-2);
-        p.addView(a.action("Telegram и VPN",0xffe1d3fa,this::configureRelay),-1,-2);
+        p.addView(a.action(a.getString(R.string.relay_settings),0xffe1d3fa,this::configureRelay),-1,-2);
         if(kiosk.owner()){
             boolean on=kiosk.enabled()||kiosk.locked();
-            p.addView(a.action(on?"Выйти из киоска":"Настроить киоск",0xffb7dbfc,()->{
+            p.addView(a.action(on?a.getString(R.string.exit_kiosk):a.getString(R.string.setup_kiosk),0xffb7dbfc,()->{
                 close();
                 if(on){kiosk.exit();a.home();}
                 else confirmKiosk();
             }),-1,-2);
-        }else p.addView(a.label("Для киоска нужен Device Owner",14,INK,false),-1,a.dp(50));
-        AlertDialog d=dialog("Для родителей",p,"Сохранить");
+        }else p.addView(a.label(a.getString(R.string.owner_required),14,INK,false),-1,a.dp(50));
+        AlertDialog d=dialog(a.getString(R.string.parents),p,a.getString(R.string.save));
         d.getButton(-1).setOnClickListener(v->{
             SharedPreferences.Editor e=prefs.edit();
             for(int i=0;i<2;i++){
                 String tel=numbers[i].getText().toString().replaceAll("[ ()-]","");
                 if(!tel.matches("[+][1-9][0-9]{6,14}")&&(!tel.isEmpty()||real.isChecked())){
-                    numbers[i].setError("Нужен полный номер с кодом страны и +");return;
+                    numbers[i].setError(a.getString(R.string.phone_error));return;
                 }
                 e.putString("tel"+i,tel);
             }
             e.putBoolean("real",real.isChecked()).apply();
             close();a.home();
+            Languages.apply(a,languages.getSelectedItemPosition());
         });
     }
 
     private void configureRelay(){
         LinearLayout p=a.column();
-        p.addView(a.label("Укажите адрес семейного шлюза и ключ устройства. Для отключения очистите оба поля.",15,INK,false));
+        p.addView(a.label(a.getString(R.string.relay_instructions),15,INK,false));
         EditText url=field(p,"https://…",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI,a.relay.address());
-        EditText key=field(p,"Ключ устройства",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD,"");
-        AlertDialog d=dialog("Только через VPN",p,"Сохранить");
+        EditText key=field(p,a.getString(R.string.device_key),InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD,"");
+        AlertDialog d=dialog(a.getString(R.string.vpn_only),p,a.getString(R.string.save));
         d.getButton(-1).setOnClickListener(v->{
             String u=url.getText().toString().trim().replaceAll("/+$","");
             if(!a.relay.configure(u,key.getText().toString().trim())){
-                a.toast("Нужны адрес HTTPS без пути и ключ из 64 символов 0–9, a–f");return;
+                a.toast(a.getString(R.string.relay_error));return;
             }
             close();a.home();
         });
     }
 
     private void confirmKiosk(){
-        active=new AlertDialog.Builder(a).setTitle("Включить киоск?")
-                .setMessage("Останется только «Рядом». Для выхода нажмите замок и введите PIN. В этой версии в киоске доступны лишь пробные звонки. Используйте только тестовый аппарат.")
-                .setNegativeButton("Назад",null).setPositiveButton("Включить",(d,i)->{kiosk.enter();a.home();}).show();
+        active=new AlertDialog.Builder(a).setTitle(a.getString(R.string.enable_kiosk))
+                .setMessage(a.getString(R.string.kiosk_details))
+                .setNegativeButton(a.getString(R.string.back),null).setPositiveButton(a.getString(R.string.enable),(d,i)->{kiosk.enter();a.home();}).show();
     }
 
     boolean live(){return prefs.getBoolean("real",false)&&!kiosk.enabled()&&!kiosk.locked();}
 
     void call(int who){
         boolean real=live();
-        new AlertDialog.Builder(a).setTitle("Позвонить "+TO[who]+"?")
-                .setMessage(real?"Обычный звонок по SIM":"Пробный звонок без набора номера")
-                .setNegativeButton("Назад",null).setPositiveButton("Да",(d,i)->{
-                    if(!real){a.toast("Пробный звонок");return;}
+        new AlertDialog.Builder(a).setTitle(a.getString(R.string.call_confirm,a.to(who)))
+                .setMessage(real?a.getString(R.string.real_call):a.getString(R.string.simulated_call))
+                .setNegativeButton(a.getString(R.string.back),null).setPositiveButton(a.getString(R.string.yes),(d,i)->{
+                    if(!real){a.toast(a.getString(R.string.trial));return;}
                     if(!live())return;
                     if(a.checkSelfPermission(Manifest.permission.CALL_PHONE)!=PackageManager.PERMISSION_GRANTED){
                         a.requestPermissions(new String[]{Manifest.permission.CALL_PHONE},11);return;
@@ -171,7 +184,7 @@ final class Parents {
                     if(!tel.matches("[+][1-9][0-9]{6,14}"))return;
                     try{
                         a.getSystemService(TelecomManager.class).placeCall(Uri.fromParts("tel",tel,null),null);
-                    }catch(RuntimeException ex){a.toast("Звонок недоступен");}
+                    }catch(RuntimeException ex){a.toast(a.getString(R.string.call_failed));}
                 }).show();
     }
 }

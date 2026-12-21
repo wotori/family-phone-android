@@ -55,7 +55,7 @@ final class Kiosk {
 
     void exit() {
         if(!owner())return;
-        prefs.edit().putBoolean("kiosk",false).commit();
+        prefs.edit().putBoolean("kiosk",false).apply();
         if(locked()) {
             try { a.stopLockTask(); } catch(IllegalStateException ignored){}
         }

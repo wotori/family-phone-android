@@ -1,7 +1,6 @@
 package io.wotori.family;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -43,6 +42,12 @@ public final class MainActivity extends Activity {
         notes=new Notes(this);
         kiosk=new Kiosk(this);
         parents=new Parents(this,kiosk);
+        if(android.os.Build.VERSION.SDK_INT>=33){
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,()->{
+                        if(!kiosk.enabled())moveTaskToBack(true);
+                    });
+        }
         home();
     }
 
@@ -160,9 +165,6 @@ public final class MainActivity extends Activity {
         if(focus&&kiosk!=null)kiosk.restore();
     }
 
-    @Override public void onBackPressed(){
-        if(!kiosk.enabled())super.onBackPressed();
-    }
 
     private void call(){parents.call(who);}
     private void settings(){parents.unlock();}

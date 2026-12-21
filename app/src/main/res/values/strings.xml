@@ -1,0 +1,4 @@
+<resources>
+    <string name="record_seconds">● Запись %1$d / 20 с</string>
+    <string name="sim_calls">Звонить по SIM вне киоска</string>
+</resources>

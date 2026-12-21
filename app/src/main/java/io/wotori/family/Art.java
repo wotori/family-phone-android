@@ -14,6 +14,8 @@ final class Art extends View {
     private final Shape shape;
     private final Drawable glyph;
 
+    public Art(Context context) { this(context, Shape.WAVE); }
+
     Art(Context context, Shape shape) {
         super(context);
         this.shape = shape;

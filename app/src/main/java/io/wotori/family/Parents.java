@@ -107,9 +107,10 @@ final class Parents {
         for(int i=0;i<2;i++) numbers[i]=field(p,NAMES[i]+"   +…",InputType.TYPE_CLASS_PHONE,
                 prefs.getString("tel"+i,""));
         CheckBox real=new CheckBox(a);
-        real.setText("Звонить по SIM вне киоска");
+        real.setText(R.string.sim_calls);
         real.setChecked(prefs.getBoolean("real",false));
         p.addView(real,-1,-2);
+        p.addView(a.action("Telegram и VPN",0xffe1d3fa,this::configureRelay),-1,-2);
         if(kiosk.owner()){
             boolean on=kiosk.enabled()||kiosk.locked();
             p.addView(a.action(on?"Выйти из киоска":"Настроить киоск",0xffb7dbfc,()->{
@@ -129,6 +130,21 @@ final class Parents {
                 e.putString("tel"+i,tel);
             }
             e.putBoolean("real",real.isChecked()).apply();
+            close();a.home();
+        });
+    }
+
+    private void configureRelay(){
+        LinearLayout p=a.column();
+        p.addView(a.label("Укажите адрес семейного шлюза и ключ устройства. Для отключения очистите оба поля.",15,INK,false));
+        EditText url=field(p,"https://…",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI,a.relay.address());
+        EditText key=field(p,"Ключ устройства",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD,"");
+        AlertDialog d=dialog("Только через VPN",p,"Сохранить");
+        d.getButton(-1).setOnClickListener(v->{
+            String u=url.getText().toString().trim().replaceAll("/+$","");
+            if(!a.relay.configure(u,key.getText().toString().trim())){
+                a.toast("Нужны адрес HTTPS без пути и ключ из 64 символов 0–9, a–f");return;
+            }
             close();a.home();
         });
     }

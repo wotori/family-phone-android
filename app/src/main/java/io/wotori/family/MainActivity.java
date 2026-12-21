@@ -22,6 +22,8 @@ public final class MainActivity extends Activity {
     private Notes notes;
     private Kiosk kiosk;
     private Parents parents;
+    Relay relay;
+    private TextView status;
     private LinearLayout body;
     private ScrollView scroll;
 
@@ -39,6 +41,7 @@ public final class MainActivity extends Activity {
         body.setPadding(dp(16),dp(8),dp(16),dp(12));
         scroll.addView(body);
         setContentView(scroll);
+        relay=new Relay(this);
         notes=new Notes(this);
         kiosk=new Kiosk(this);
         parents=new Parents(this,kiosk);
@@ -151,11 +154,21 @@ public final class MainActivity extends Activity {
         tile(lower,"Сообщения",PLAY,0xffe1d3fa,-1,this::messages);
         band(upper,90,1);
         band(lower,90,1);
+        status=label("",14,0xff546665,false);
+        band(status,26,0);
+        updateStatus();
+    }
+
+    void updateStatus(){
         String mode=kiosk.locked()?"Киоск · пробные звонки":parents.live()?"Звонки по SIM":"Демо · без отправки";
-        band(label(mode,14,0xff546665,false),26,0);
+        if(relay.enabled()){
+            mode=(parents.live()?"SIM":"Пробный звонок")+" · "+relay.status();
+        }
+        status.setText(mode);
     }
     @Override protected void onResume(){
         super.onResume();
+        relay.resume();
         kiosk.restore();
         home();
     }
@@ -169,7 +182,7 @@ public final class MainActivity extends Activity {
     private void call(){parents.call(who);}
     private void settings(){parents.unlock();}
     private void record(boolean video){notes.record(who,video);}
-    private void messages(){notes.messages(who);}
+    private void messages(){relay.check();notes.messages(who);}
 
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] grants) {
         super.onRequestPermissionsResult(code,permissions,grants);
@@ -178,6 +191,7 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onPause() {
+        relay.pause();
         parents.close();
         notes.close();
         super.onPause();

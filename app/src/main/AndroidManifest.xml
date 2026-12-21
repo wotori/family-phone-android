@@ -5,7 +5,9 @@
     <uses-feature android:name="android.hardware.camera.front" android:required="false"/>
     <uses-permission android:name="android.permission.CALL_PHONE"/>
     <uses-feature android:name="android.hardware.telephony" android:required="false"/>
-    <application android:label="Рядом" android:allowBackup="false"
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <application android:fullBackupContent="false" android:dataExtractionRules="@xml/extraction" android:label="Рядом" android:allowBackup="false"
         android:icon="@drawable/mark" android:theme="@style/Family"
         android:usesCleartextTraffic="false">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask">

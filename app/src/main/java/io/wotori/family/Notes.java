@@ -191,7 +191,7 @@ final class Notes {
                     if(token!=generation||!recording)return;
                     long sec=(android.os.SystemClock.elapsedRealtime()-start)/1000;
                     if(sec>=20){ stop();return; }
-                    time.setText("●  Запись   "+sec+" / 20 с");
+                    time.setText(a.getString(R.string.record_seconds,sec));
                     handler.postDelayed(this,200);
                 }
             });
@@ -242,16 +242,29 @@ final class Notes {
         else p.addView(new Art(a,Art.Shape.VOICE),a.dp(70),a.dp(70));
         p.addView(replay,-1,-2);
         if(review){
-            TextView save=a.action("Сохранить в демо",0xffa9e7cc,()->{
-                if(!f.renameTo(new File(directory(a,parent),"local-"+UUID.randomUUID()+(movie?".mp4":".m4a")))){
+            boolean connected=a.relay.enabled();
+            TextView save=a.action(connected?"Отправить "+TO[parent]:"Сохранить в демо",0xffa9e7cc,()->{
+                File saved=new File(directory(a,parent),"local-"+UUID.randomUUID()+(movie?".mp4":".m4a"));
+                if(!f.renameTo(saved)){
                     a.toast("Не удалось сохранить");return;
                 }
-                draft=null;close();a.toast("Сохранено на телефоне");
+                draft=null;close();
+                if(connected)a.relay.send(saved,parent,movie);
+                else a.toast("Сохранено на телефоне");
             });
             p.addView(save,-1,-2);
-        }else p.addView(a.action("Удалить",0xffffc5a9,()->new AlertDialog.Builder(a)
+        }else {
+            if(a.relay.enabled() && f.getName().startsWith("local-")){
+                p.addView(a.action("Отправить "+TO[parent],0xffa9e7cc,()->
+                        new AlertDialog.Builder(a).setTitle("Отправить "+TO[parent]+"?")
+                                .setMessage("Если запись уже отправлена, она придёт ещё раз.")
+                                .setNegativeButton("Нет",null)
+                                .setPositiveButton("Да",(d,i)->{close();a.relay.send(f,parent,movie);}).show()),-1,-2);
+            }
+            p.addView(a.action("Удалить",0xffffc5a9,()->new AlertDialog.Builder(a)
                 .setMessage("Удалить запись с телефона?").setNegativeButton("Назад",null)
                 .setPositiveButton("Удалить",(d,i)->{close();if(!f.delete())a.toast("Не удалось удалить");}).show()),-1,-2);
+        }
         show(review?"Запись · "+TO[parent]:NAMES[parent],p);
         if(!movie)load(token,f,null,replay);
     }

@@ -21,6 +21,8 @@ public final class MainActivity extends Activity {
     static final String[] TO={"маме","папе"};
     private int who;
     private Notes notes;
+    private Kiosk kiosk;
+    private Parents parents;
     private LinearLayout body;
     private ScrollView scroll;
 
@@ -39,6 +41,8 @@ public final class MainActivity extends Activity {
         scroll.addView(body);
         setContentView(scroll);
         notes=new Notes(this);
+        kiosk=new Kiosk(this);
+        parents=new Parents(this,kiosk);
         home();
     }
 
@@ -114,7 +118,7 @@ public final class MainActivity extends Activity {
         parent.addView(cell,p);
     }
     void toast(String text) { Toast.makeText(this,text,Toast.LENGTH_SHORT).show(); }
-    private void home() {
+    void home() {
         body.removeAllViews();
         LinearLayout top=row();
         top.addView(new Art(this,WAVE),dp(30),dp(30));
@@ -142,23 +146,37 @@ public final class MainActivity extends Activity {
         tile(lower,"Сообщения",PLAY,0xffe1d3fa,-1,this::messages);
         band(upper,90,1);
         band(lower,90,1);
-        band(label("Демо · без отправки",14,0xff546665,false),26,0);
+        String mode=kiosk.locked()?"Киоск · пробные звонки":parents.live()?"Звонки по SIM":"Демо · без отправки";
+        band(label(mode,14,0xff546665,false),26,0);
     }
-    private void call() {
-        new AlertDialog.Builder(this).setTitle("Позвонить "+TO[who]+"?")
-                .setMessage("Демонстрация без сотовой связи")
-                .setNegativeButton("Назад",null).setPositiveButton("Да",(d,i)->toast("Пробный звонок")).show();
+    @Override protected void onResume(){
+        super.onResume();
+        kiosk.restore();
+        home();
     }
-    private void settings(){toast("Демонстрационный режим");}
+
+    @Override public void onWindowFocusChanged(boolean focus){
+        super.onWindowFocusChanged(focus);
+        if(focus&&kiosk!=null)kiosk.restore();
+    }
+
+    @Override public void onBackPressed(){
+        if(!kiosk.enabled())super.onBackPressed();
+    }
+
+    private void call(){parents.call(who);}
+    private void settings(){parents.unlock();}
     private void record(boolean video){notes.record(who,video);}
     private void messages(){notes.messages(who);}
 
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] grants) {
         super.onRequestPermissionsResult(code,permissions,grants);
+        if(code==11) toast("Для звонка нажми кнопку ещё раз");
         if(code==10) toast("Для записи нажми кнопку ещё раз");
     }
 
     @Override protected void onPause() {
+        parents.close();
         notes.close();
         super.onPause();
     }

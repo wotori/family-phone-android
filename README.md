@@ -1,52 +1,58 @@
-# Рядом
+# Ryadom
 
-Прототип детской оболочки Android для связи с двумя родителями. Голос и видео до 20 секунд сохраняются в памяти приложения после подтверждения. По умолчанию отправка отключена.
+[English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
-<img src="docs/home.png" alt="Выбор папы" width="210"> <img src="docs/voice.png" alt="Запись голоса" width="210"> <img src="docs/kiosk.png" alt="Главный экран киоска" width="210">
+A family phone prototype for Android. A child picks Mom or Dad, records a voice or video note up to 20 seconds long and reviews it before saving or sending. By default, recordings stay on the phone and calls are simulated.
 
-## Пробный запуск
+<img src="docs/home-en.png" alt="Ryadom in English" width="210"> <img src="docs/home-ru.png" alt="Рядом на русском" width="210"> <img src="docs/home-zh.png" alt="在身边简体中文版" width="210">
 
-Для сборки нужны Android SDK 36 и JDK 17. Запустите `./gradlew assembleDebug`. Минимальная версия Android 10. Путь к файлу после сборки — `app/build/outputs/apk/debug/app-debug.apk`. Это отладочная сборка для тестов, без внешних библиотек в APK.
+## Try it on an emulator
 
-Для установки на отдельный эмулятор после проверки его идентификатора через `adb devices`:
+Build with JDK 17 and Android SDK 36. Run `./gradlew assembleDebug` to create `app/build/outputs/apk/debug/app-debug.apk`. This debug APK runs on Android 10 or newer and has no external runtime libraries.
+
+Use `adb devices` to find your test emulator. Replace `emulator-5582` in all examples with its ID.
 
 ```sh
 adb -s emulator-5582 install -r app/build/outputs/apk/debug/app-debug.apk
 adb -s emulator-5582 shell am start -n io.wotori.family/.MainActivity
 ```
 
-Сначала взрослый устанавливает PIN и проверяет запись с разрешениями. Затем попробуйте демо с ребёнком, без подключения Telegram и SIM. Если Android не назначен управляемым устройством, из приложения можно свободно выходить. Один PIN защищает только родительскую часть «Рядом».
+An adult should set up the PIN and try recording before letting a child explore the demo. You can do this without a SIM or a Telegram account. On an unmanaged device the PIN protects parent settings only. The child can still leave the app.
 
-## Родительский режим
+## Language and parents
 
-При первом запуске взрослый нажимает на замок и дважды вводит свой PIN из шести цифр. Сохраните PIN отдельно. После пяти ошибок ввод блокируется на 30 секунд. Можно задать номера в международном формате и включить реальные сотовые вызовы вне киоска. По умолчанию звонки демонстрационные.
+Tap the lock and enter a six-digit PIN twice on first use. Keep it safe. Five failed attempts trigger a 30-second wait. There is no PIN recovery in this prototype.
 
-Режим киоска требует Device Owner. Тестировать на отдельном эмуляторе без аккаунтов и личных данных. Установка обычного APK сама по себе не блокирует Android. Команда для чистого тестового эмулятора после установки приложения:
+Open the lock, enter the PIN and choose **Language → English, Русский or 简体中文 → Save**. The initial setting follows the device language, with English as the fallback. All three languages work offline.
 
-```
+Enter both numbers with + and country code to enable SIM calls outside kiosk mode. Incoming calls are unfiltered. Keep a separate way to make emergency calls available and supervise testing.
+
+## Kiosk mode
+
+Use a disposable emulator without accounts or personal data. Installing the APK alone leaves the Android home screen accessible. After installing, grant Device Owner on the test emulator only.
+
+```sh
 adb -s emulator-5582 shell dpm set-device-owner io.wotori.family/.FamilyAdmin
 ```
 
-Подставьте ID своего тестового эмулятора. В приложении нажмите «Замок», введите PIN, выберите «Настроить киоск» и подтвердите. Для выхода откройте замок с PIN и нажмите «Выйти из киоска». Это возвращает обычный домашний экран, статус Device Owner остаётся. Не назначайте владельца на основном телефоне. Для полного отката используйте одноразовый эмулятор.
+Unlock parent settings, tap **Set up kiosk mode** and confirm. Only Ryadom is allowed. Calls remain simulated because the system dialer is unavailable in kiosk mode. To restore the normal launcher, unlock settings and tap **Exit kiosk mode**. Device Owner stays active. Discard the emulator to fully undo provisioning. Never try this on your everyday phone.
 
-В киоске разрешено только «Рядом». Системную звонилку пока не открываем. Фильтрации входящих нет. Тестировать вместе со взрослым, сохраняя отдельный способ экстренной связи.
+## Voice and video notes
 
-## Голосовые и кружки
+Grant microphone and camera permissions when prompted, then tap the recording button again. Tap **Stop** or wait 20 seconds. In the demo, review and tap **Save on phone**. Closing the preview discards the draft. **Messages** shows only the selected parent’s recordings. Saved notes stay in private app storage until deleted.
 
-При первом нажатии разрешите доступ к микрофону и камере. Затем снова нажмите нужную кнопку. Остановка через 20 секунд или по кнопке «Стоп». В демо после просмотра выберите «Сохранить в демо». Закрытие просмотра без подтверждения удаляет черновик. В «Сообщениях» видны только записи выбранного контакта. Подтверждённые записи хранятся в закрытой папке приложения, пока вы их не удалите.
+For delivery, set up the [family relay](relay/README.md) and a system VPN. Prefer an always-on VPN with connections blocked if it drops. Under **For parents → Telegram and VPN**, enter the relay HTTPS address without a path and the 64-character lowercase hexadecimal device key. With the address unchanged, leaving the key empty keeps the existing key. Clear both fields to disconnect. Android Keystore protects the key. The bot token stays on the server.
 
-Для настоящей связи нужен [семейный сервер](relay/README.md). Сначала настройте системный VPN, желательно постоянный с блокировкой сети при разрыве. В разделе «Для родителей» → «Telegram и VPN» укажите HTTPS-адрес шлюза без пути и ключ устройства из 64 шестнадцатеричных символов. Если оставить поле ключа пустым при неизменном адресе, старый ключ сохранится. Токен бота на телефон не передаётся. Для отключения очистите оба поля. Ключ на телефоне защищён через Android Keystore.
+The app binds relay HTTPS requests to the active VPN. It checks for incoming notes roughly every 30 seconds while open. There is no background delivery. Reopen **Messages** after a notification. If the connection drops, a local copy remains. Check the chat for duplicates before resending from the preview.
 
-При включённом шлюзе приложение привязывает HTTPS к активной VPN-сети. Проверяет новые сообщения в открытом приложении примерно каждые 30 секунд. Фоновой доставки нет. После уведомления о новом сообщении откройте «Сообщения» заново. При потере сети остаётся локальная копия. Из просмотра своей записи можно вручную повторить отправку, предварительно проверив диалог на дубликаты.
+## Testing 0.2
 
-## Проверка версии 0.1
+Language switching was tested on a 480 × 854 Android 16 emulator (API 36). Use this checklist for other devices.
 
-Проверено на отдельном эмуляторе Android 16 (API 36), 480 × 854, с виртуальной фронтальной камерой. Для повторения проверок:
+1. Change the language and restart. Record and save a video for Mom and a voice note for Dad. Check that each message list shows the right notes.
+2. On a clean test emulator enable kiosk mode. Try Back, Home and Recents. Check `adb -s emulator-5582 shell dumpsys activity activities` for `mLockTaskModeState=LOCKED`.
+3. Reboot and check that Ryadom opens. Test recording. Try an incorrect PIN, then the correct PIN. Exit the kiosk and verify `NONE` and the normal launcher.
+4. Configure a test relay without VPN. Expect **VPN required** and a local copy after sending. Run `python3 -B -m unittest -v` from `relay` to test against a simulated Telegram service.
+5. Run `./gradlew :app:assembleDebug :app:lintDebug` for a build and static checks.
 
-1. Нажмите «Мама», запишите видео, остановите, просмотрите и сохраните. Выберите «Папа», повторите с голосом. Откройте сообщения в каждом профиле, сравните списки.
-2. Назначьте Device Owner на чистом эмуляторе, включите киоск. Проверьте «Назад», «Домой» и список приложений. В `adb -s emulator-5582 shell dumpsys activity activities` найдите `mLockTaskModeState=LOCKED`.
-3. Перезагрузите эмулятор. После загрузки должен открыться экран «Рядом». Проверьте запись в киоске. Попробуйте неверный PIN, затем правильный. Выйдите из киоска. Состояние станет `NONE`, кнопка «Домой» вернёт системный лаунчер.
-4. Настройте тестовый адрес шлюза без VPN. Ожидается «Нужен VPN». После попытки отправки убедитесь, что копия осталась в сообщениях. Для теста сервера с имитацией Telegram запустите в папке relay команду `python3 -B -m unittest -v`.
-5. Для повторной сборки и статического анализа выполните `./gradlew :app:assembleDebug :app:lintDebug`.
-
-Нужна отдельная проверка на реальном устройстве с VoLTE, конкретной прошивкой, VPN и подключённым ботом. Полная защита от системных окон, Recovery и аппаратного сброса не заявлена. Вход по PIN не заменяет физическую защиту устройства. В этой версии нет процедуры восстановления забытого PIN.
+Real-device testing with the target firmware, VoLTE, VPN and a live bot is still required. System dialogs, recovery mode and hardware resets can affect kiosk restrictions. A PIN cannot prevent physical tampering.

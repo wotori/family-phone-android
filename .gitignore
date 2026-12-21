@@ -11,3 +11,4 @@ local.properties
 .env*
 __pycache__/
 .DS_Store
+*.sqlite*

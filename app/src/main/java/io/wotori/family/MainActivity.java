@@ -20,6 +20,7 @@ public final class MainActivity extends Activity {
     static final String[] NAMES={"Мама","Папа"};
     static final String[] TO={"маме","папе"};
     private int who;
+    private Notes notes;
     private LinearLayout body;
     private ScrollView scroll;
 
@@ -37,6 +38,7 @@ public final class MainActivity extends Activity {
         body.setPadding(dp(16),dp(8),dp(16),dp(12));
         scroll.addView(body);
         setContentView(scroll);
+        notes=new Notes(this);
         home();
     }
 
@@ -148,6 +150,16 @@ public final class MainActivity extends Activity {
                 .setNegativeButton("Назад",null).setPositiveButton("Да",(d,i)->toast("Пробный звонок")).show();
     }
     private void settings(){toast("Демонстрационный режим");}
-    private void record(boolean video){toast(video?"Кружок":"Голос");}
-    private void messages(){toast("Здесь пока пусто");}
+    private void record(boolean video){notes.record(who,video);}
+    private void messages(){notes.messages(who);}
+
+    @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] grants) {
+        super.onRequestPermissionsResult(code,permissions,grants);
+        if(code==10) toast("Для записи нажми кнопку ещё раз");
+    }
+
+    @Override protected void onPause() {
+        notes.close();
+        super.onPause();
+    }
 }

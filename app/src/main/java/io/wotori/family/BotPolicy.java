@@ -26,4 +26,30 @@ final class BotPolicy {
         if(from==null || chat==null || from.optBoolean("is_bot",true))return -1;
         return family.author(chat.optLong("id"),chat.optString("type"),from.optLong("id"));
     }
+
+    static Family pair(org.json.JSONArray updates,String code,boolean group){
+        long[] parents=new long[2];
+        long room=0;
+        for(int i=0;i<updates.length();i++){
+            JSONObject update=updates.optJSONObject(i);
+            JSONObject msg=update==null?null:update.optJSONObject("message");
+            if(msg==null || msg.has("forward_origin") || msg.has("sender_chat") || msg.has("via_bot"))continue;
+            String command=msg.optString("text").trim();
+            int role=command.equals("/mom_"+code)?0:command.equals("/dad_"+code)?1:-1;
+            if(role<0)continue;
+            JSONObject from=msg.optJSONObject("from"),chat=msg.optJSONObject("chat");
+            if(from==null || chat==null || from.optBoolean("is_bot",true))continue;
+            long id=from.optLong("id"),chatId=chat.optLong("id");
+            String type=chat.optString("type");
+            if(group){
+                if(!("group".equals(type)||"supergroup".equals(type)) || chatId>=0)continue;
+                if(room!=0 && room!=chatId)return null;
+                room=chatId;
+            }else if(!"private".equals(type) || chatId!=id)continue;
+            if(parents[role]!=0 && parents[role]!=id)return null;
+            parents[role]=id;
+        }
+        try{return new Family(parents[0],parents[1],room);}
+        catch(IllegalArgumentException invalid){return null;}
+    }
 }

@@ -160,4 +160,9 @@
     <string name="family_chat">Family chat</string>
     <string name="group_status">Both parents · %1$s</string>
     <string name="no_group_send">Group check failed. Nothing sent.</string>
+    <string name="find_ids">Find IDs with my bot</string>
+    <string name="pair_help">Send these commands in the family group or in separate bot chats for private mode. Mom sends /mom_%1$s and Dad sends /dad_%1$s. Enter the token above and tap Read IDs.</string>
+    <string name="read_ids">Read IDs</string>
+    <string name="pair_missing">Check the bot token and both commands</string>
+    <string name="verify_ids">Verify the IDs before activation</string>
 </resources>

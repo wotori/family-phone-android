@@ -160,4 +160,9 @@
     <string name="family_chat">Семейный чат</string>
     <string name="group_status">Обоим · %1$s</string>
     <string name="no_group_send">Группа не прошла проверку. Запись не отправлена.</string>
+    <string name="find_ids">Узнать ID через бота</string>
+    <string name="pair_help">В общей группе или в личных чатах с ботом мама отправляет /mom_%1$s, папа — /dad_%1$s. Введите токен выше и нажмите «Получить ID».</string>
+    <string name="read_ids">Получить ID</string>
+    <string name="pair_missing">Проверьте токен бота и обе команды</string>
+    <string name="verify_ids">Сверьте ID перед включением</string>
 </resources>

@@ -160,4 +160,9 @@
     <string name="family_chat">家庭群聊</string>
     <string name="group_status">父母双方 · %1$s</string>
     <string name="no_group_send">群组验证失败，未发送消息。</string>
+    <string name="find_ids">使用机器人查询 ID</string>
+    <string name="pair_help">在家庭群中发送以下指令，私聊模式请分别发给机器人。妈妈发送 /mom_%1$s，爸爸发送 /dad_%1$s。在上方填写令牌，然后点按“读取 ID”。</string>
+    <string name="read_ids">读取 ID</string>
+    <string name="pair_missing">请检查机器人令牌和两条指令</string>
+    <string name="verify_ids">启用前请核对 ID</string>
 </resources>

@@ -270,6 +270,36 @@ final class Parents {
         };
         shared.setOnCheckedChangeListener((b,on)->explain.run());
         explain.run();
+        if(!m.hasBot()){
+            String code=Integer.toString(10000000+new java.security.SecureRandom().nextInt(90000000));
+            TextView help=a.label(a.getString(R.string.pair_help,code),14,INK,false);
+            help.setVisibility(android.view.View.GONE);
+            p.addView(help,-1,-2);
+            TextView find=a.action(a.getString(R.string.find_ids),0xffb7dbfc,()->{});
+            p.addView(find,-1,-2);
+            find.setOnClickListener(v->{
+                if(help.getVisibility()!=android.view.View.VISIBLE){
+                    help.setVisibility(android.view.View.VISIBLE);
+                    find.setText(R.string.read_ids);
+                    return;
+                }
+                if(Vpn.active(a)==null){a.toast(a.getString(R.string.need_vpn));return;}
+                String value=token.getText().toString().trim();
+                boolean together=shared.isChecked();
+                find.setEnabled(false);
+                BotPairing.find(a,value,code,together,match->{
+                    if(!find.isAttachedToWindow())return;
+                    find.setEnabled(true);
+                    if(together!=shared.isChecked() || !value.equals(token.getText().toString().trim()))return;
+                    if(match==null){a.toast(a.getString(R.string.pair_missing));return;}
+                    mom.setText(String.format(java.util.Locale.ROOT,"%d",match.mom));
+                    dad.setText(String.format(java.util.Locale.ROOT,"%d",match.dad));
+                    group.setText(together?String.format(java.util.Locale.ROOT,"%d",match.group):"");
+                    a.toast(a.getString(R.string.verify_ids));
+                });
+            });
+        }
+
         if(m.mode()==MessageRoute.BOT && m.sends())verification(p,()->token.length()==0 &&
                 mom.getText().toString().equals(m.botId("mom")) && dad.getText().toString().equals(m.botId("dad")) &&
                 shared.isChecked()==m.shared() && (!shared.isChecked() || group.getText().toString().equals(m.botId("group"))));

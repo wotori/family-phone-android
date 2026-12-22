@@ -36,6 +36,24 @@ public final class BotPolicyTest {
         check(BotPolicy.author(note.put("from",member(103).getJSONObject("user")),family)==-1);
         check(BotPolicy.author(note.put("from",mom.getJSONObject("user").put("is_bot",true)),family)==-1);
         check(BotPolicy.author(null,family)==-1);
+        org.json.JSONArray commands=new org.json.JSONArray();
+        for(int i=0;i<2;i++){
+            JSONObject cmd=new JSONObject().put("text",i==0?"/mom_12345678":"/dad_12345678")
+                    .put("chat",room).put("from",member(101+i).getJSONObject("user"));
+            commands.put(new JSONObject().put("message",cmd));
+        }
+        Family found=BotPolicy.pair(commands,"12345678",true);
+        check(found!=null && found.group==family.group && found.mom==101 && found.dad==102);
+        check(BotPolicy.pair(commands,"11111111",true)==null);
+        check(BotPolicy.pair(commands,"12345678",false)==null);
+        JSONObject second=commands.getJSONObject(1).getJSONObject("message");
+        second.put("chat",new JSONObject().put("type","group").put("id",-555));
+        check(BotPolicy.pair(commands,"12345678",true)==null);
+        for(int i=0;i<2;i++)commands.getJSONObject(i).getJSONObject("message")
+                .put("chat",new JSONObject().put("type","private").put("id",101+i));
+        check(BotPolicy.pair(commands,"12345678",false)!=null);
+        second.put("forward_origin",new JSONObject());
+        check(BotPolicy.pair(commands,"12345678",false)==null);
         System.out.println("Group membership and incoming sender checks OK");
     }
 }

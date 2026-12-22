@@ -152,7 +152,22 @@ final class Parents {
         p.addView(a.label(a.getString(R.string.relay_instructions),15,INK,false));
         EditText url=field(p,"https://…",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI,a.relay.address());
         EditText key=field(p,a.getString(R.string.device_key),InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD,"");
+        TextView status=a.label(a.relay.enabled()?a.relay.status():a.getString(R.string.relay_missing),15,GREEN,true);
+        status.setAccessibilityLiveRegion(android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        p.addView(status,-1,-2);
+        TextView check=a.action(a.getString(R.string.verify_relay),0xffb7dbfc,()->{});
+        p.addView(check,-1,-2);
         AlertDialog d=dialog(a.getString(R.string.vpn_only),p,a.getString(R.string.save));
+        check.setOnClickListener(v->{
+            if(!url.getText().toString().trim().equals(a.relay.address()) || key.length()!=0){
+                status.setText(R.string.save_first);return;
+            }
+            status.setText(R.string.checking);
+            check.setEnabled(false);
+            a.relay.verify(message->{
+                if(d.isShowing()){status.setText(message);check.setEnabled(true);}
+            });
+        });
         d.getButton(-1).setOnClickListener(v->{
             String u=url.getText().toString().trim().replaceAll("/+$","");
             if(!a.relay.configure(u,key.getText().toString().trim())){

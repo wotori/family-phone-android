@@ -72,6 +72,19 @@ class Telegram:
                 raise ValueError("telegram")
             return obj["result"]
 
+    def check(self):
+        # Check the bot and both destinations without sending a test message.
+        if not self.api("getMe", {}).get("is_bot"):
+            raise ValueError("bot")
+        for index, expected in enumerate(self.parents):
+            try:
+                chat = self.api("getChat", {"chat_id": expected})
+                if chat.get("type") != "private" or chat.get("id") != expected:
+                    return index
+            except Exception:
+                return index
+        return None
+
     def send(self, parent, kind, raw):
         data = transcode(raw, kind, False)
         boundary = secrets.token_hex(24)
@@ -162,6 +175,14 @@ class Handler(BaseHTTPRequestHandler):
         if not hmac.compare_digest(self.headers.get("Authorization","").encode(),
                                    b"Bearer " + self.server.key):
             return self.reply(401)
+        if self.command == "GET" and self.path == "/check":
+            try:
+                failed = self.server.bot.check()
+            except Exception:
+                return self.reply(502)
+            if failed is not None:
+                return self.reply(502, Parent=failed)
+            return self.reply(204)
         box = self.server.box
         if self.command == "GET" and self.path == "/next":
             note = box.first()

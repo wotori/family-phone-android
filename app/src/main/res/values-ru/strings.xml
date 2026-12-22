@@ -57,13 +57,13 @@
     <string name="pin_wrong">Неверный PIN</string>
     <string name="keystore_error">Хранилище ключей недоступно</string>
     <string name="sim_calls">Звонить по SIM вне киоска</string>
-    <string name="relay_settings">Telegram и VPN</string>
+    <string name="relay_settings">Сообщения Telegram · VPN</string>
     <string name="exit_kiosk">Выйти из киоска</string>
     <string name="setup_kiosk">Настроить киоск</string>
     <string name="owner_required">Для киоска нужен Device Owner</string>
     <string name="save">Сохранить</string>
     <string name="phone_error">Нужен полный номер с кодом страны и +</string>
-    <string name="relay_instructions">Укажите адрес семейного шлюза и ключ устройства. Для отключения очистите оба поля.</string>
+    <string name="relay_instructions">Голосовые и кружки идут через семейный шлюз. Токен бота и ID родителей остаются на сервере. Для отключения очистите оба поля.</string>
     <string name="device_key">Ключ устройства</string>
     <string name="vpn_only">Только через VPN</string>
     <string name="relay_error">Нужны адрес HTTPS без пути и ключ из 64 символов 0–9, a–f</string>
@@ -90,4 +90,12 @@
     <string name="system_language">Как в системе</string>
     <string name="from_mom">мамы</string>
     <string name="from_dad">папы</string>
+    <string name="relay_missing">Шлюз не настроен</string>
+    <string name="verify_relay">Проверить бота и чаты</string>
+    <string name="save_first">Сначала сохраните изменения</string>
+    <string name="bot_ready">Бот и оба личных чата найдены</string>
+    <string name="key_rejected">Шлюз отклонил ключ</string>
+    <string name="check_mom">Проверьте ID мамы и её чат с ботом</string>
+    <string name="check_dad">Проверьте ID папы и его чат с ботом</string>
+    <string name="check_failed">Проверьте VPN, версию шлюза и токен бота</string>
 </resources>

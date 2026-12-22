@@ -57,13 +57,13 @@
     <string name="pin_wrong">PIN 码有误</string>
     <string name="keystore_error">密钥库不可用</string>
     <string name="sim_calls">退出专用模式后可用 SIM 卡通话</string>
-    <string name="relay_settings">Telegram 和 VPN</string>
+    <string name="relay_settings">Telegram 消息 · VPN</string>
     <string name="exit_kiosk">退出专用模式</string>
     <string name="setup_kiosk">设置专用模式</string>
     <string name="owner_required">专用模式需要设备所有者权限</string>
     <string name="save">保存</string>
     <string name="phone_error">请输入以 + 和国家代码开头的完整号码</string>
-    <string name="relay_instructions">请输入家庭中继服务器地址和设备密钥。清空两项即可断开连接。</string>
+    <string name="relay_instructions">语音和视频消息通过家庭中继发送。机器人令牌和家长 ID 保存在服务器上。清空两项即可断开连接。</string>
     <string name="device_key">设备密钥</string>
     <string name="vpn_only">仅通过 VPN 连接</string>
     <string name="relay_error">请输入不含路径的 HTTPS 地址和 64 位密钥（0–9、a–f）。</string>
@@ -90,4 +90,12 @@
     <string name="system_language">跟随系统</string>
     <string name="from_mom">妈妈</string>
     <string name="from_dad">爸爸</string>
+    <string name="relay_missing">未配置中继</string>
+    <string name="verify_relay">检查机器人和聊天</string>
+    <string name="save_first">请先保存更改</string>
+    <string name="bot_ready">已找到机器人和两个私人聊天</string>
+    <string name="key_rejected">设备密钥无效</string>
+    <string name="check_mom">请检查妈妈的 ID 和机器人聊天</string>
+    <string name="check_dad">请检查爸爸的 ID 和机器人聊天</string>
+    <string name="check_failed">请检查 VPN、中继版本和机器人令牌</string>
 </resources>

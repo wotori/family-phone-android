@@ -38,6 +38,22 @@ class BridgeTest(unittest.TestCase):
                 return r,payload
 
             self.assertEqual(request("/next",key="other")[0].status,401)
+            self.assertEqual(request("/check",key="other")[0].status,401)
+            server.bot.api.assert_not_called()
+            bot = {"is_bot":True}
+            mom = {"type":"private", "id":101}
+            dad = {"type":"private", "id":102}
+            server.bot.api.side_effect = [bot,mom,dad]
+            self.assertEqual(request("/check")[0].status,204)
+            self.assertEqual([c.args for c in server.bot.api.call_args_list],
+                             [("getMe",{}),("getChat",{"chat_id":101}),("getChat",{"chat_id":102})])
+            server.bot.api.side_effect = [bot,mom,ValueError("chat")]
+            self.assertEqual(request("/check")[0].getheader("X-Parent"),"1")
+            server.bot.api.side_effect = [bot,dad]
+            self.assertEqual(request("/check")[0].getheader("X-Parent"),"0")
+            server.bot.api.side_effect = [ValueError("bot")]
+            self.assertEqual(request("/check")[0].status,502)
+            server.bot.api = Mock()
             self.assertEqual(request("/out/2/video",b"bad")[0].status,404)
             self.assertEqual(request("/out/1/voice",b"bad")[0].status,502)
             server.bot.api.assert_not_called()

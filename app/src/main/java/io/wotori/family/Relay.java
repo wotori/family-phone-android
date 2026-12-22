@@ -75,6 +75,31 @@ final class Relay {
         } catch(Exception ex){return false;}
     }
 
+    boolean hasVpn(){return vpn()!=null;}
+
+    void verify(java.util.function.IntConsumer result){
+        String url=address();
+        if(url.isEmpty()){result.accept(R.string.relay_missing);return;}
+        if(!hasVpn()){result.accept(R.string.need_vpn);return;}
+        IO.execute(()->{
+            int message;
+            try{
+                HttpsURLConnection conn=connect(url,"/check");
+                try{
+                    int code=conn.getResponseCode();
+                    String parent=conn.getHeaderField("X-Parent");
+                    if(code==204)message=R.string.bot_ready;
+                    else if(code==401)message=R.string.key_rejected;
+                    else if(code==502 && "0".equals(parent))message=R.string.check_mom;
+                    else if(code==502 && "1".equals(parent))message=R.string.check_dad;
+                    else message=R.string.check_failed;
+                }finally{conn.disconnect();}
+            }catch(Exception ex){message=R.string.check_failed;}
+            final int outcome=message;
+            ui.post(()->{if(resumed && url.equals(address()))result.accept(outcome);});
+        });
+    }
+
     private Network vpn(){
         ConnectivityManager cm=a.getSystemService(ConnectivityManager.class);
         Network n=cm.getActiveNetwork();

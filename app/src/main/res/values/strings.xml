@@ -57,13 +57,13 @@
     <string name="pin_wrong">Incorrect PIN</string>
     <string name="keystore_error">Key storage unavailable</string>
     <string name="sim_calls">Use SIM calls outside kiosk mode</string>
-    <string name="relay_settings">Telegram and VPN</string>
+    <string name="relay_settings">Telegram messages · VPN</string>
     <string name="exit_kiosk">Exit kiosk mode</string>
     <string name="setup_kiosk">Set up kiosk mode</string>
     <string name="owner_required">Kiosk mode requires Device Owner</string>
     <string name="save">Save</string>
     <string name="phone_error">Include + and the country code</string>
-    <string name="relay_instructions">Enter the family relay address and device key. Clear both fields to disconnect.</string>
+    <string name="relay_instructions">Voice and video notes use a family relay. The bot token and both parent IDs stay on the server. Clear both fields to disconnect.</string>
     <string name="device_key">Device key</string>
     <string name="vpn_only">VPN only</string>
     <string name="relay_error">Use an HTTPS address without a path and a 64-character key (0–9, a–f).</string>
@@ -90,4 +90,12 @@
     <string name="system_language">System default</string>
     <string name="from_mom">Mom</string>
     <string name="from_dad">Dad</string>
+    <string name="relay_missing">Relay not configured</string>
+    <string name="verify_relay">Check bot and chats</string>
+    <string name="save_first">Save your changes first</string>
+    <string name="bot_ready">Bot and both private chats found</string>
+    <string name="key_rejected">Device key rejected</string>
+    <string name="check_mom">Check Mom’s ID and bot chat</string>
+    <string name="check_dad">Check Dad’s ID and bot chat</string>
+    <string name="check_failed">Check VPN, relay version and bot token</string>
 </resources>

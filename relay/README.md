@@ -16,6 +16,7 @@ python3 -B -m unittest -v
 2. Use a private working directory. Provide `BOT_TOKEN`, `MOM_ID`, `DAD_ID` and `DEVICE_KEY` as environment variables. The device key must contain 64 random lowercase hexadecimal characters. Keep values out of source files and command lines. Run `python3 -B bridge.py`.
 3. The HTTP listener binds to `127.0.0.1:8787` only. Set up an HTTPS reverse proxy with a dedicated hostname reachable only through the family VPN and a certificate trusted by Android. Preserve `/next`, `/ack/…` and `/out/…`. Limit requests to 12 MB, rate-limit traffic and disable logging of headers and bodies. Keep the HTTP port private. The proxy and VPN are separate services you supply.
 4. Test with synthetic recordings. Check each parent’s chat and verify replies reach the right conversation on the phone. Telegram receives `voice` in Ogg/Opus and `video_note` in MP4. Review access to both parent accounts and the bot.
+Forward `GET /check` through the proxy and rate-limit it. It requires the device key and calls `getMe` and `getChat` for the configured parents. A 204 response confirms the lookups only. Test delivery, phone numbers and calls separately.
 
 ## Privacy and limits
 

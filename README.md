@@ -25,7 +25,17 @@ Tap the lock and enter a six-digit PIN twice on first use. Keep it safe. Five fa
 
 Open the lock, enter the PIN and choose **Language → English, Русский or 简体中文 → Save**. The initial setting follows the device language, with English as the fallback. All three languages work offline.
 
-Enter both numbers with + and country code to enable SIM calls outside kiosk mode. Incoming calls are unfiltered. Keep a separate way to make emergency calls available and supervise testing.
+## Calls and contacts
+
+Tap a round avatar at the bottom. The green ring marks the parent used for both calls, recordings and the message list. The selection survives restarts.
+
+1. Open **Numbers and calls**. Enter both international numbers starting with +. Voice and video calls are simulated until individually enabled.
+2. **Call** uses SIM by default. You can select Telegram for voice calls. **Video call** uses Telegram. Save your changes. Failed calls never switch providers automatically.
+3. Sign in to Telegram on Android, add both parents as contacts and include Telegram in the system VPN. Test both contacts with an adult. Incoming calls are unfiltered. Keep another emergency calling option available.
+
+**Outside kiosk mode**, the [Android client](https://github.com/DrKLO/Telegram/blob/master/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java) opens its full interface, including all chats. Verify the contact before confirming. Telegram may match the last seven digits or prompt to add a contact. Support depends on the client version. Ryadom checks for VPN connectivity but cannot enforce another app’s routing. [Telegram calls](https://core.telegram.org/method/phone.requestCall) require a user account. The bot only handles notes.
+
+Kiosk mode supports simulated calls and the message relay.
 
 ## Kiosk mode
 
@@ -41,11 +51,13 @@ Unlock parent settings, tap **Set up kiosk mode** and confirm. Only Ryadom is al
 
 Grant microphone and camera permissions when prompted, then tap the recording button again. Tap **Stop** or wait 20 seconds. In the demo, review and tap **Save on phone**. Closing the preview discards the draft. **Messages** shows only the selected parent’s recordings. Saved notes stay in private app storage until deleted.
 
-For delivery, set up the [family relay](relay/README.md) and a system VPN. Prefer an always-on VPN with connections blocked if it drops. Under **For parents → Telegram and VPN**, enter the relay HTTPS address without a path and the 64-character lowercase hexadecimal device key. With the address unchanged, leaving the key empty keeps the existing key. Clear both fields to disconnect. Android Keystore protects the key. The bot token stays on the server.
+For delivery, set up the [family relay](relay/README.md) and a system VPN. Prefer an always-on VPN with connections blocked if it drops. Under **For parents → Telegram messages · VPN**, enter the relay HTTPS address without a path and the 64-character lowercase hexadecimal device key. With the address unchanged, leaving the key empty keeps the existing key. Clear both fields to disconnect. Android Keystore protects the key. The bot token stays on the server.
+
+Reopen **Telegram messages · VPN** and tap **Check bot and chats**. This checks the saved key, bot and private chats without sending messages. Verify recipients with harmless test recordings.
 
 The app binds relay HTTPS requests to the active VPN. It checks for incoming notes roughly every 30 seconds while open. There is no background delivery. Reopen **Messages** after a notification. If the connection drops, a local copy remains. Check the chat for duplicates before resending from the preview.
 
-## Testing 0.2
+## Testing 0.3
 
 Language switching was tested on a 480 × 854 Android 16 emulator (API 36). Use this checklist for other devices.
 

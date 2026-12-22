@@ -9,7 +9,7 @@ import android.view.View;
 
 /** Small vector illustrations in a 64 unit square. */
 final class Art extends View {
-    enum Shape { MOM, DAD, VOICE, VIDEO, PHONE, NOTE, PLAY, LOCK, WAVE }
+    enum Shape { MOM, DAD, VOICE, VIDEO, PHONE, CAMERA, FLIP, NOTE, PLAY, LOCK, WAVE }
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Shape shape;
     private final Drawable glyph;
@@ -23,6 +23,8 @@ final class Art extends View {
             case VOICE -> R.drawable.ic_voice;
             case VIDEO -> R.drawable.ic_video;
             case PHONE -> R.drawable.ic_phone;
+            case CAMERA -> R.drawable.ic_camera;
+            case FLIP -> R.drawable.ic_flip;
             case NOTE -> R.drawable.ic_note;
             case PLAY -> R.drawable.ic_play;
             case LOCK -> R.drawable.ic_lock;

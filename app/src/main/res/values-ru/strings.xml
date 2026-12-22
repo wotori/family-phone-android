@@ -111,4 +111,14 @@
     <string name="relay_online">Telegram · %1$s</string>
     <string name="messages_for">Сообщения · %1$s</string>
     <string name="choose_parent">Выбор получателя</string>
+    <string name="camera">Камера</string>
+    <string name="gallery">Галерея</string>
+    <string name="photo">Фото</string>
+    <string name="movie">Видео</string>
+    <string name="flip_lens">Сменить камеру</string>
+    <string name="camera_error">Не получается снять. Проверьте доступ к камере и свободное место.</string>
+    <string name="camera_permission">Для съёмки нужен доступ к камере</string>
+    <string name="audio_permission">Для видео нужен микрофон</string>
+    <string name="album_saved">Сохранено в галерее</string>
+    <string name="camera_time">● %1$02d:%2$02d / 02:00</string>
 </resources>

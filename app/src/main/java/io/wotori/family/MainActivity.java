@@ -26,6 +26,7 @@ public final class MainActivity extends Activity {
 
     private int who;
     private Notes notes;
+    private Album album;
     private Kiosk kiosk;
     private Parents parents;
     Relay relay;
@@ -50,6 +51,7 @@ public final class MainActivity extends Activity {
         setContentView(scroll);
         relay=new Relay(this);
         notes=new Notes(this);
+        album=new Album(this);
         kiosk=new Kiosk(this);
         calls=new Calls(this,kiosk);
         parents=new Parents(this,kiosk);
@@ -178,8 +180,11 @@ public final class MainActivity extends Activity {
         tile(upper,R.string.video_call,VIDEO,0xffb7dbfc,()->calls.confirm(who,CallPlan.Mode.VIDEO));
         tile(lower,R.string.voice,VOICE,0xffffc5a9,()->record(false));
         tile(lower,R.string.video,NOTE,0xffe1d3fa,()->record(true));
-        band(upper,82,1);
-        band(lower,82,1);
+        band(upper,68,1);
+        band(lower,68,1);
+        LinearLayout media=row();
+        tile(media,R.string.camera,CAMERA,0xffffe6a6,album::camera);
+        band(media,68,1);
         LinearLayout inbox=row();
         inbox.setBackground(fill(WHITE,0));
         inbox.addView(new Art(this,PLAY),dp(28),dp(28));
@@ -226,6 +231,7 @@ public final class MainActivity extends Activity {
 
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] grants) {
         super.onRequestPermissionsResult(code,permissions,grants);
+        album.permission(code,grants);
         if(code==11) toast(getString(R.string.tap_call));
         if(code==10) toast(getString(R.string.tap_record));
     }
@@ -235,6 +241,7 @@ public final class MainActivity extends Activity {
         calls.close();
         parents.close();
         notes.close();
+        album.close();
         super.onPause();
     }
 }

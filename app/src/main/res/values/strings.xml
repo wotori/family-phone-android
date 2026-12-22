@@ -111,4 +111,14 @@
     <string name="relay_online">Telegram · %1$s</string>
     <string name="messages_for">Messages · %1$s</string>
     <string name="choose_parent">Select recipient</string>
+    <string name="camera">Camera</string>
+    <string name="gallery">Gallery</string>
+    <string name="photo">Photo</string>
+    <string name="movie">Video</string>
+    <string name="flip_lens">Switch camera</string>
+    <string name="camera_error">Cannot capture. Check camera access and free space.</string>
+    <string name="camera_permission">Allow camera access to take photos</string>
+    <string name="audio_permission">Allow microphone access for video</string>
+    <string name="album_saved">Saved in Gallery</string>
+    <string name="camera_time">● %1$02d:%2$02d / 02:00</string>
 </resources>

@@ -111,4 +111,14 @@
     <string name="relay_online">Telegram · %1$s</string>
     <string name="messages_for">消息 · %1$s</string>
     <string name="choose_parent">选择联系人</string>
+    <string name="camera">相机</string>
+    <string name="gallery">相册</string>
+    <string name="photo">拍照</string>
+    <string name="movie">录像</string>
+    <string name="flip_lens">切换镜头</string>
+    <string name="camera_error">无法拍摄，请检查相机权限和剩余空间。</string>
+    <string name="camera_permission">请允许使用相机拍照</string>
+    <string name="audio_permission">录制视频需要麦克风权限</string>
+    <string name="album_saved">已保存到相册</string>
+    <string name="camera_time">● %1$02d:%2$02d / 02:00</string>
 </resources>

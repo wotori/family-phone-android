@@ -27,7 +27,7 @@ Open the lock, enter the PIN and choose **Language → English, Русский o
 
 ## Calls and contacts
 
-Tap a round avatar at the bottom. The green ring marks the parent used for both calls, recordings and the message list. The selection survives restarts.
+The selected avatar determines calls and private messages. In family group mode both parents receive notes, regardless of the avatar.
 
 1. Open **Numbers and calls**. Enter both international numbers starting with +. Voice and video calls are simulated until individually enabled.
 2. **Call** uses SIM by default. You can select Telegram for voice calls. **Video call** uses Telegram. Save your changes. Failed calls never switch providers automatically.
@@ -51,11 +51,29 @@ Unlock parent settings, tap **Set up kiosk mode** and confirm. Only Ryadom is al
 
 Grant microphone and camera permissions when prompted, then tap the recording button again. Tap **Stop** or wait 20 seconds. In the demo, review and tap **Save on phone**. Closing the preview discards the draft. **Messages** shows only the selected parent’s recordings. Saved notes stay in private app storage until deleted.
 
-For delivery, set up the [family relay](relay/README.md) and a system VPN. Prefer an always-on VPN with connections blocked if it drops. Under **For parents → Telegram messages · VPN**, enter the relay HTTPS address without a path and the 64-character lowercase hexadecimal device key. With the address unchanged, leaving the key empty keeps the existing key. Clear both fields to disconnect. Android Keystore protects the key. The bot token stays on the server.
+### Shared family chat
 
-Reopen **Telegram messages · VPN** and tap **Check bot and chats**. This checks the saved key, bot and private chats without sending messages. Verify recipients with harmless test recordings.
+Open the lock, enter the parent PIN and choose **Telegram and messages → My Telegram bot**. This mode connects the phone to [Telegram Bot API](https://core.telegram.org/bots/api) through the system VPN. It works in kiosk mode without a separate server.
 
-The app binds relay HTTPS requests to the active VPN. It checks for incoming notes roughly every 30 seconds while open. There is no background delivery. Reopen **Messages** after a notification. If the connection drops, a local copy remains. Check the chat for duplicates before resending from the preview.
+<img src="docs/family-chat.png" alt="Family chat" width="210"> <img src="docs/family-send.png" alt="Send to both parents" width="210">
+
+1. Create a dedicated bot with [/newbot in BotFather](https://t.me/BotFather). Keep the token private. Do not use a bot with a webhook or another polling client.
+2. Create a new private group for Mom, Dad and the bot. Give the bot [admin status](https://core.telegram.org/bots/faq#what-messages-will-my-bot-get) with minimal permissions. Avoid public usernames, linked channels and extra members.
+3. Enable VPN. Enter the token on the phone and keep **Shared family group** checked. Tap **Find IDs with my bot**. Each parent sends the displayed command from their own account in that group. Tap **Read IDs**, verify the two positive user IDs and the negative group ID, then activate. You may enter verified IDs manually.
+4. Reopen bot settings and tap **Check bot and chats**. Test both directions with harmless recordings. Before uploading a note the app checks the group, both parents and the member count. Membership can still change after this check.
+
+Both parents see messages sent to the group in Telegram. Ryadom displays only voice and video notes from these two accounts. Text stays in Telegram. The app checks for replies in the foreground, roughly every 30 seconds. Reopen the chat to refresh. Check delivery before resending.
+
+### Other modes
+
+- **Separate bot chats**. Uncheck the group option. Both parents start private chats with the bot and send their respective setup commands there. Neither parent sees the other chat.
+- **Personal Telegram**. Set both contact numbers. Outside kiosk mode, confirm opening the selected chat in the installed Telegram app. Record and read messages there. This exposes the full client. There is no embedded account login. Make sure the VPN covers Telegram.
+- **Family relay**. Supply your own [HTTPS endpoint and device key](relay/README.md). This server can read media. Do not use it with the same bot as the phone.
+- **Only on this phone**. No message network traffic. This is the initial mode, including on upgrade from 0.4. Earlier recordings are available here. Reactivate an existing relay explicitly.
+
+Changing modes stops polling without forwarding previous notes. It cannot retract data already sent. Changing bot credentials or recipients starts a separate history. Forgetting settings does not erase media. Telegram bot chats have no end-to-end encryption. The phone protects its saved token using Android Keystore. Use test credentials with this debug build.
+
+Run `sh tests/check-messages.sh emulator-5582` with the ID of a disposable emulator for offline checks. After updating the APK, relaunch Ryadom and check kiosk restrictions again.
 
 ## Camera and Gallery
 
@@ -67,7 +85,7 @@ Photos and movies stay in the app’s private storage, separate from messages. T
 
 <img src="docs/camera.png" alt="Camera" width="210"> <img src="docs/gallery.png" alt="Gallery" width="210">
 
-## Testing 0.4
+## Testing 0.5
 
 Language switching was tested on a 480 × 854 Android 16 emulator (API 36). Use this checklist for other devices.
 

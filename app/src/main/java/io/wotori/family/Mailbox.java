@@ -27,6 +27,8 @@ abstract class Mailbox {
         this.folders=folders;
     }
 
+    static final class GroupUnavailable extends IOException {}
+
     abstract int verify() throws Exception;
     abstract void upload(File file,int who,boolean movie) throws Exception;
     abstract int receive() throws Exception;
@@ -103,6 +105,8 @@ abstract class Mailbox {
                 guard();
                 upload(f,who,movie);
                 ui.post(()->{if(!stopped)a.toast(a.getString(R.string.sent,a.messaging.to(who)));});
+            }catch(GroupUnavailable e){
+                ui.post(()->{if(!stopped)a.toast(a.getString(R.string.no_group_send));});
             }catch(Exception e){
                 ui.post(()->{if(!stopped)a.toast(a.getString(R.string.no_ack));});
             }

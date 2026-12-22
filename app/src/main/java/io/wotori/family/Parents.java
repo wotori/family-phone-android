@@ -47,8 +47,14 @@ final class Parents {
         EditText e=new EditText(a);
         e.setHint(hint);
         e.setTextSize(16);
-        e.setInputType(type);
         e.setSingleLine(true);
+        e.setInputType(type);
+        if(type==(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD)
+                || type==(InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_VARIATION_PASSWORD)){
+            e.setTransformationMethod(android.text.method.PasswordTransformationMethod.getInstance());
+            e.setSaveEnabled(false);
+            e.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
+        }
         e.setText(value);
         e.setImportantForAutofill(android.view.View.IMPORTANT_FOR_AUTOFILL_NO);
         p.addView(e,-1,-2);
@@ -190,13 +196,16 @@ final class Parents {
         });
     }
 
-private void channels(){
+    private void channels(){
         LinearLayout p=a.column();
         Messaging m=a.messaging;
         int label=R.string.local_only;
+        if(m.mode()==MessageRoute.BOT)label=m.shared()?R.string.family_chat:R.string.my_bot;
         if(m.directConfigured())label=R.string.personal;
         if(m.mode()==MessageRoute.RELAY)label=R.string.use_relay;
         p.addView(a.label(a.getString(R.string.active_route,a.getString(label)),16,GREEN,true));
+        spacer(p);
+        p.addView(a.action(a.getString(R.string.my_bot),0xffa9e7cc,this::bot),-1,-2);
         spacer(p);
         p.addView(a.action(a.getString(R.string.personal),0xffb7dbfc,this::personal),-1,-2);
         spacer(p);
@@ -233,6 +242,47 @@ private void channels(){
                     phones[1].getText().toString().replaceAll("[ ()-]",""))){
                 a.toast(a.getString(R.string.distinct_parents));return;
             }
+            channels();
+        });
+    }
+
+    private void bot(){
+        Messaging m=a.messaging;
+        LinearLayout p=a.column();
+        p.addView(a.label(a.getString(R.string.bot_help),14,INK,false));
+        EditText token=field(p,a.getString(m.hasBot()?R.string.keep_token:R.string.bot_token),
+                InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD,"");
+        int numeric=InputType.TYPE_CLASS_NUMBER;
+        p.addView(a.label(a.getString(R.string.mom_id),15,INK,true));
+        EditText mom=field(p,a.getString(R.string.mom_id),numeric,m.botId("mom"));
+        p.addView(a.label(a.getString(R.string.dad_id),15,INK,true));
+        EditText dad=field(p,a.getString(R.string.dad_id),numeric,m.botId("dad"));
+        CheckBox shared=new CheckBox(a);
+        shared.setText(R.string.share_group);
+        shared.setChecked(!m.hasBot() || !m.botId("group").isEmpty());
+        p.addView(shared,-1,-2);
+        EditText group=field(p,a.getString(R.string.group_id),numeric|InputType.TYPE_NUMBER_FLAG_SIGNED,m.botId("group"));
+        TextView details=a.label("",14,INK,false);
+        p.addView(details,-1,-2);
+        Runnable explain=()->{
+            details.setText(shared.isChecked()?R.string.shared_help:R.string.private_help);
+            group.setVisibility(shared.isChecked()?android.view.View.VISIBLE:android.view.View.GONE);
+        };
+        shared.setOnCheckedChangeListener((b,on)->explain.run());
+        explain.run();
+        if(m.mode()==MessageRoute.BOT && m.sends())verification(p,()->token.length()==0 &&
+                mom.getText().toString().equals(m.botId("mom")) && dad.getText().toString().equals(m.botId("dad")) &&
+                shared.isChecked()==m.shared() && (!shared.isChecked() || group.getText().toString().equals(m.botId("group"))));
+        if(m.hasBot())forget(p,MessageRoute.BOT);
+        AlertDialog d=dialog(a.getString(R.string.my_bot),p,a.getString(R.string.activate));
+        d.getButton(-2).setOnClickListener(v->channels());
+        d.getButton(-1).setOnClickListener(v->{
+            if(shared.isChecked() && group.length()==0){group.setError(a.getString(R.string.group_id));return;}
+            if(!m.bot(token.getText().toString().trim(),mom.getText().toString(),dad.getText().toString(),
+                    shared.isChecked()?group.getText().toString():"")){
+                a.toast(a.getString(R.string.bot_error));return;
+            }
+            token.setText("");
             channels();
         });
     }

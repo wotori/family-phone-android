@@ -13,7 +13,7 @@
     <string name="mode_live">SIM · записи на телефоне</string>
     <string name="mode_demo">Демо · без отправки</string>
     <string name="relay_live">SIM · %1$s</string>
-    <string name="relay_demo">Демо · %1$s</string>
+    <string name="relay_demo">Связь · %1$s</string>
     <string name="tap_call">Для звонка нажми кнопку ещё раз</string>
     <string name="tap_record">Для записи нажми кнопку ещё раз</string>
     <string name="record_seconds">● Запись %1$d / 20 с</string>
@@ -89,12 +89,12 @@
     <string name="from_mom">мамы</string>
     <string name="from_dad">папы</string>
     <string name="verify_relay">Проверить бота и чаты</string>
-    <string name="save_first">Сначала сохраните изменения</string>
+    <string name="save_first">Сначала включите этот режим</string>
     <string name="bot_ready">Бот и оба личных чата найдены</string>
     <string name="key_rejected">Шлюз отклонил ключ</string>
     <string name="check_mom">Проверьте ID мамы и её чат с ботом</string>
     <string name="check_dad">Проверьте ID папы и его чат с ботом</string>
-    <string name="check_failed">Проверьте VPN, версию шлюза и токен бота</string>
+    <string name="check_failed">Проверьте VPN и настройки Telegram</string>
     <string name="video_call">Видеозвонок</string>
     <string name="video_confirm">Видеозвонок %1$s?</string>
     <string name="open_telegram">Откроется Telegram. Перед звонком проверь, кому звонишь.</string>
@@ -143,4 +143,21 @@
     <string name="family_to">обоим</string>
     <string name="family_for">обоих родителей</string>
     <string name="distinct_parents">Введите два разных номера с кодом страны</string>
+    <string name="my_bot">Свой бот Telegram</string>
+    <string name="bot_help">Нужен отдельный бот. Телефон подключается к Telegram через VPN. Токен хранится на устройстве.</string>
+    <string name="keep_token">Пусто — оставить токен</string>
+    <string name="bot_token">Токен BotFather</string>
+    <string name="mom_id">Telegram ID мамы</string>
+    <string name="dad_id">Telegram ID папы</string>
+    <string name="share_group">Общая группа семьи</string>
+    <string name="group_id">ID группы со знаком минус</string>
+    <string name="shared_help">Оба родителя видят всю переписку. В закрытой группе должны быть только мама, папа и бот с правами администратора.</string>
+    <string name="private_help">Два отдельных чата. Каждый родитель должен нажать Start у бота.</string>
+    <string name="bot_error">Проверьте токен, разные ID родителей и ID группы</string>
+    <string name="group_ready">Оба родителя и бот в группе</string>
+    <string name="group_error">Проверьте состав, приватность группы и права бота</string>
+    <string name="webhook_error">Нужен бот без webhook</string>
+    <string name="family_chat">Семейный чат</string>
+    <string name="group_status">Обоим · %1$s</string>
+    <string name="no_group_send">Группа не прошла проверку. Запись не отправлена.</string>
 </resources>

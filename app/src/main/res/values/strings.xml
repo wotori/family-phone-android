@@ -13,7 +13,7 @@
     <string name="mode_live">SIM · local notes</string>
     <string name="mode_demo">Demo · saved locally</string>
     <string name="relay_live">SIM · %1$s</string>
-    <string name="relay_demo">Demo calls · %1$s</string>
+    <string name="relay_demo">Notes · %1$s</string>
     <string name="tap_call">Tap Call again to make a call</string>
     <string name="tap_record">Tap again to start recording</string>
     <string name="record_seconds">● Recording %1$d / 20 s</string>
@@ -89,12 +89,12 @@
     <string name="from_mom">Mom</string>
     <string name="from_dad">Dad</string>
     <string name="verify_relay">Check bot and chats</string>
-    <string name="save_first">Save your changes first</string>
+    <string name="save_first">Activate changes first</string>
     <string name="bot_ready">Bot and both private chats found</string>
     <string name="key_rejected">Device key rejected</string>
     <string name="check_mom">Check Mom’s ID and bot chat</string>
     <string name="check_dad">Check Dad’s ID and bot chat</string>
-    <string name="check_failed">Check VPN, relay version and bot token</string>
+    <string name="check_failed">Check VPN and Telegram settings</string>
     <string name="video_call">Video call</string>
     <string name="video_confirm">Video call with %1$s?</string>
     <string name="open_telegram">Telegram will open. Check the contact before confirming the call.</string>
@@ -143,4 +143,21 @@
     <string name="family_to">both parents</string>
     <string name="family_for">both parents</string>
     <string name="distinct_parents">Enter two different numbers with country codes</string>
+    <string name="my_bot">My Telegram bot</string>
+    <string name="bot_help">Use a dedicated bot. The phone connects to Telegram over VPN. The token stays on this device.</string>
+    <string name="keep_token">Leave blank to keep token</string>
+    <string name="bot_token">BotFather token</string>
+    <string name="mom_id">Mom’s Telegram ID</string>
+    <string name="dad_id">Dad’s Telegram ID</string>
+    <string name="share_group">Shared family group</string>
+    <string name="group_id">Negative group ID</string>
+    <string name="shared_help">Both parents see all messages. Use a private group with exactly Mom, Dad and the bot as an admin.</string>
+    <string name="private_help">Separate private chats. Both parents must start the bot.</string>
+    <string name="bot_error">Check token, distinct parent IDs and group ID</string>
+    <string name="group_ready">Both parents and bot found</string>
+    <string name="group_error">Check group members, privacy and bot permissions</string>
+    <string name="webhook_error">Use a separate bot without a webhook</string>
+    <string name="family_chat">Family chat</string>
+    <string name="group_status">Both parents · %1$s</string>
+    <string name="no_group_send">Group check failed. Nothing sent.</string>
 </resources>

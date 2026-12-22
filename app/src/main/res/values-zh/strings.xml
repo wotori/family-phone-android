@@ -13,7 +13,7 @@
     <string name="mode_live">SIM · 消息仅存本机</string>
     <string name="mode_demo">演示模式 · 仅保存在本机</string>
     <string name="relay_live">SIM 卡通话 · %1$s</string>
-    <string name="relay_demo">模拟通话 · %1$s</string>
+    <string name="relay_demo">消息 · %1$s</string>
     <string name="tap_call">再点一次“打电话”即可拨号</string>
     <string name="tap_record">再点一次开始录制</string>
     <string name="record_seconds">● 录制中 %1$d / 20 秒</string>
@@ -89,12 +89,12 @@
     <string name="from_mom">妈妈</string>
     <string name="from_dad">爸爸</string>
     <string name="verify_relay">检查机器人和聊天</string>
-    <string name="save_first">请先保存更改</string>
+    <string name="save_first">请先启用此模式</string>
     <string name="bot_ready">已找到机器人和两个私人聊天</string>
     <string name="key_rejected">设备密钥无效</string>
     <string name="check_mom">请检查妈妈的 ID 和机器人聊天</string>
     <string name="check_dad">请检查爸爸的 ID 和机器人聊天</string>
-    <string name="check_failed">请检查 VPN、中继版本和机器人令牌</string>
+    <string name="check_failed">请检查 VPN 和 Telegram 设置</string>
     <string name="video_call">视频通话</string>
     <string name="video_confirm">要给%1$s打视频电话吗？</string>
     <string name="open_telegram">将打开 Telegram，请先核对联系人再确认通话。</string>
@@ -143,4 +143,21 @@
     <string name="family_to">父母双方</string>
     <string name="family_for">父母双方</string>
     <string name="distinct_parents">请输入两个带国家代码的不同号码</string>
+    <string name="my_bot">自建 Telegram 机器人</string>
+    <string name="bot_help">请使用独立机器人。手机通过 VPN 直接连接 Telegram。令牌保存在本机。</string>
+    <string name="keep_token">留空保留令牌</string>
+    <string name="bot_token">BotFather 令牌</string>
+    <string name="mom_id">妈妈的 Telegram ID</string>
+    <string name="dad_id">爸爸的 Telegram ID</string>
+    <string name="share_group">家庭群聊</string>
+    <string name="group_id">群组 ID（负数）</string>
+    <string name="shared_help">父母都能看到群内的消息。私密群只能有妈妈、爸爸和拥有管理员权限的机器人。</string>
+    <string name="private_help">两个独立私聊。父母都要先启动机器人。</string>
+    <string name="bot_error">请检查令牌、两位家长的不同 ID 和群组 ID</string>
+    <string name="group_ready">已找到两位家长和机器人</string>
+    <string name="group_error">请检查群成员、隐私设置和机器人权限</string>
+    <string name="webhook_error">需要未设置 webhook 的机器人</string>
+    <string name="family_chat">家庭群聊</string>
+    <string name="group_status">父母双方 · %1$s</string>
+    <string name="no_group_send">群组验证失败，未发送消息。</string>
 </resources>

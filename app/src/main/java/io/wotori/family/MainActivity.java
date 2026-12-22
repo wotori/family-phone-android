@@ -189,7 +189,7 @@ public final class MainActivity extends Activity {
         LinearLayout inbox=row();
         inbox.setBackground(fill(WHITE,0));
         inbox.addView(new Art(this,PLAY),dp(28),dp(28));
-        TextView caption=label(getString(R.string.messages_for,name(who)),16,INK,true);
+        TextView caption=label(messaging.shared()?getString(R.string.family_chat):getString(R.string.messages_for,name(who)),16,INK,true);
         caption.setPadding(dp(8),0,0,0);
         inbox.addView(caption);
         inbox.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
@@ -207,7 +207,11 @@ public final class MainActivity extends Activity {
         CallPlan audio=calls.plan(who,CallPlan.Mode.AUDIO);
         boolean sim=audio.live && audio.provider==CallPlan.Provider.SIM;
         boolean online=audio.live || calls.plan(who,CallPlan.Mode.VIDEO).live;
-        if(messaging.sends() || messaging.directConfigured()){
+        if(messaging.shared()){
+            status.setText(getString(R.string.group_status,messaging.status()));
+        }else if(messaging.directConfigured()){
+            status.setText(messaging.status());
+        }else if(messaging.sends()){
             status.setText(getString(sim?R.string.relay_live:online?R.string.relay_online:R.string.relay_demo,messaging.status()));
         }else{
             status.setText(kiosk.locked()?R.string.mode_kiosk:sim?R.string.mode_live:online?R.string.mode_online:R.string.mode_demo);

@@ -221,11 +221,12 @@ final class Notes {
             String name=files[i].getName();
             boolean movie=name.endsWith(".mp4");
             String when=fmt.format(files[i].lastModified());
+            int sender=a.messaging.shared() && name.startsWith("in-1-")?1:a.messaging.shared()?0:who;
             items[i]=name.startsWith("in-")
-                    ? a.getString(movie?R.string.received_video:R.string.received_voice,a.from(who),when)
+                    ? a.getString(movie?R.string.received_video:R.string.received_voice,a.from(sender),when)
                     : a.getString(movie?R.string.my_video:R.string.my_voice,when);
         }
-        new AlertDialog.Builder(a).setTitle(a.name(who)).setItems(items,(d,i)->play(files[i],false))
+        new AlertDialog.Builder(a).setTitle(a.messaging.shared()?a.getString(R.string.family_chat):a.name(who)).setItems(items,(d,i)->play(files[i],false))
                 .setNegativeButton(a.getString(R.string.back),null).show();
     }
 
@@ -264,7 +265,7 @@ final class Notes {
                 .setMessage(a.getString(R.string.delete_confirm)).setNegativeButton(a.getString(R.string.back),null)
                 .setPositiveButton(a.getString(R.string.delete),(d,i)->{close();if(!f.delete())a.toast(a.getString(R.string.delete_failed));}).show()),-1,-2);
         }
-        show(review?a.getString(R.string.review,a.messaging.shared()?a.getString(R.string.family_for):a.from(parent)):a.name(parent),p);
+        show(review?a.getString(R.string.review,a.messaging.shared()?a.getString(R.string.family_for):a.from(parent)):a.messaging.shared()?a.getString(R.string.family_chat):a.name(parent),p);
         if(!movie)load(token,f,null,replay);
     }
 

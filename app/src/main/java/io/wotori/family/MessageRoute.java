@@ -7,7 +7,7 @@ enum MessageRoute {
     DIRECT, BOT, RELAY, LOCAL;
 
     static MessageRoute read(String value){
-        if(value==null)return DIRECT;
+        if(value==null)return LOCAL;
         try{return valueOf(value);}catch(IllegalArgumentException ignored){return LOCAL;}
     }
 

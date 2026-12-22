@@ -12,7 +12,7 @@ final class Messaging {
     private final MainActivity a;
     private final SharedPreferences prefs;
     private final Kiosk kiosk;
-    private final Vault relayKey;
+    private final Vault relayKey,botKey;
     private Mailbox mailbox;
     private AlertDialog prompt;
     private boolean foreground;
@@ -22,21 +22,44 @@ final class Messaging {
         this.a=a;
         this.kiosk=kiosk;
         prefs=a.getSharedPreferences("parent",0);
+        botKey=new Vault(prefs,"bot-","family-bot");
         relayKey=new Vault(prefs,"","family-relay");
         // Do not send old, unclassified recordings after an upgrade.
-        mode=MessageRoute.read(prefs.getString("route",prefs.contains("url")?
-                MessageRoute.LOCAL.name():null));
+        mode=MessageRoute.read(prefs.getString("route",MessageRoute.LOCAL.name()));
     }
 
     MessageRoute mode(){return mode;}
     String address(){return prefs.getString("url","");}
     String phone(int parent){return prefs.getString("direct"+parent,"");}
-    boolean shared(){return false;}
+    String botId(String id){return prefs.getString("bot-"+id,"");}
+    boolean hasBot(){return prefs.contains("bot-token");}
+    boolean shared(){return mode==MessageRoute.BOT && !botId("group").isEmpty();}
+    boolean bot(String token,String mom,String dad,String group){
+        try{
+            new MessageRoute.Family(Long.parseLong(mom),Long.parseLong(dad),group.isEmpty()?0:Long.parseLong(group));
+            if(!group.isEmpty() && !group.matches("-[1-9][0-9]*"))return false;
+            boolean changed=!token.isEmpty() || !mom.equals(botId("mom")) || !dad.equals(botId("dad")) ||
+                    !group.equals(botId("group"));
+            SharedPreferences.Editor edit=prefs.edit();
+            if(changed){
+                String profile=UUID.randomUUID().toString();
+                if(token.isEmpty() && hasBot())token=botKey.read(prefs.getString("profile-BOT",""));
+                if(!FamilyBot.valid(token))return false;
+                botKey.store(edit,profile,token);
+                edit.putString("profile-BOT",profile).putString("bot-mom",mom)
+                        .putString("bot-dad",dad).putString("bot-group",group);
+            }else if(!hasBot())return false;
+            activate(MessageRoute.BOT,edit,false);
+            return true;
+        }catch(Exception e){return false;}
+    }
+
     String to(int parent){return shared()?a.getString(R.string.family_to):a.to(parent);}
     boolean sends(){return mailbox!=null;}
 
     File directory(int parent){
-        File dir=(mode==MessageRoute.DIRECT?MessageRoute.LOCAL:mode).folder(a.getFilesDir(),prefs.getString("profile-"+mode,"default"),parent);
+        if(shared())parent=0;
+        File dir=mode.folder(a.getFilesDir(),prefs.getString("profile-"+mode,"default"),parent);
         dir.mkdirs();
         return dir;
     }
@@ -73,6 +96,10 @@ final class Messaging {
 
     void forget(MessageRoute target){
         SharedPreferences.Editor edit=prefs.edit();
+        if(target==MessageRoute.BOT){
+            botKey.clear(edit);
+            edit.remove("bot-mom").remove("bot-dad").remove("bot-group").remove("profile-BOT");
+        }
         if(target==MessageRoute.RELAY){relayKey.clear(edit);edit.remove("url");}
         if(target==MessageRoute.DIRECT)edit.remove("direct0").remove("direct1");
         if(mode==target)activate(MessageRoute.LOCAL,edit,false);
@@ -90,7 +117,11 @@ final class Messaging {
     }
     private void start(){
         if(!foreground || mailbox!=null)return;
-        if(mode==MessageRoute.RELAY && !address().isEmpty()){
+        if(mode==MessageRoute.BOT && hasBot()){
+            MessageRoute.Family family=new MessageRoute.Family(Long.parseLong(botId("mom")),
+                    Long.parseLong(botId("dad")),shared()?Long.parseLong(botId("group")):0);
+            mailbox=new FamilyBot(a,new File[]{directory(0),directory(1)},family,botKey,prefs.getString("profile-BOT",""));
+        }else if(mode==MessageRoute.RELAY && !address().isEmpty()){
             mailbox=new Relay(a,new File[]{directory(0),directory(1)},address(),relayKey);
         }
         check();

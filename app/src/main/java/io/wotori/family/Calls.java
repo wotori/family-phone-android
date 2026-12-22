@@ -66,20 +66,12 @@ final class Calls {
         a.getSystemService(TelecomManager.class).placeCall(Uri.fromParts("tel",plan.number,null),null);
     }
 
-    private Intent telegramIntent(Uri uri){
-        for(String pkg:new String[]{"org.telegram.messenger","org.telegram.messenger.web"}){
-            Intent intent=new Intent(Intent.ACTION_VIEW,uri).setPackage(pkg);
-            if(intent.resolveActivity(a.getPackageManager())!=null)return intent;
-        }
-        return null;
-    }
-
-    boolean installed(){return telegramIntent(Uri.parse("tg://call"))!=null;}
+    boolean installed(){return TelegramClient.find(a,Uri.parse("tg://call"))!=null;}
 
     private void telegram(CallPlan plan){
-        Intent intent=telegramIntent(Uri.parse(plan.telegramUri()));
+        Intent intent=TelegramClient.find(a,Uri.parse(plan.telegramUri()));
         if(intent==null){a.toast(a.getString(R.string.no_telegram));return;}
-        if(!a.relay.hasVpn()){a.toast(a.getString(R.string.need_vpn));return;}
+        if(Vpn.active(a)==null){a.toast(a.getString(R.string.need_vpn));return;}
         a.startActivity(intent);
     }
 }

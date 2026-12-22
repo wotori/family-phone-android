@@ -56,15 +56,14 @@
     <string name="pin_wrong">Incorrect PIN</string>
     <string name="keystore_error">Key storage unavailable</string>
     <string name="sim_calls">Enable voice calls</string>
-    <string name="relay_settings">Telegram messages · VPN</string>
+    <string name="relay_settings">Telegram and messages</string>
     <string name="exit_kiosk">Exit kiosk mode</string>
     <string name="setup_kiosk">Set up kiosk mode</string>
     <string name="owner_required">Kiosk mode requires Device Owner</string>
     <string name="save">Save</string>
     <string name="phone_error">Include + and the country code</string>
-    <string name="relay_instructions">Voice and video notes use a family relay. The bot token and both parent IDs stay on the server. Clear both fields to disconnect.</string>
+    <string name="relay_instructions">Your own HTTPS relay over VPN. The server can read recordings. Keep the bot token there.</string>
     <string name="device_key">Device key</string>
-    <string name="vpn_only">VPN only</string>
     <string name="relay_error">Use an HTTPS address without a path and a 64-character key (0–9, a–f).</string>
     <string name="enable_kiosk">Enable kiosk mode?</string>
     <string name="kiosk_details">Only Ryadom will be available. To exit, tap the lock and enter your PIN. Kiosk mode only supports demo calls in this version. Use a test device only.</string>
@@ -89,7 +88,6 @@
     <string name="system_language">System default</string>
     <string name="from_mom">Mom</string>
     <string name="from_dad">Dad</string>
-    <string name="relay_missing">Relay not configured</string>
     <string name="verify_relay">Check bot and chats</string>
     <string name="save_first">Save your changes first</string>
     <string name="bot_ready">Bot and both private chats found</string>
@@ -129,4 +127,20 @@
     <string name="previous">Previous</string>
     <string name="next">Next</string>
     <string name="album_delete">Delete this from your gallery? You cannot undo this.</string>
+    <string name="choose_mode">Message delivery</string>
+    <string name="personal">Personal Telegram</string>
+    <string name="personal_help">Use the installed Telegram account. Voice, video notes and replies open the full chat outside kiosk mode. Add both phone numbers. Include Telegram in your VPN.</string>
+    <string name="direct_locked">Chat unavailable in kiosk</string>
+    <string name="need_client">Telegram is required</string>
+    <string name="chat_with">Telegram · %1$s</string>
+    <string name="chat_warning">The full Telegram app will open. Verify the chat and record your message there.</string>
+    <string name="open_chat">Open chat</string>
+    <string name="use_relay">Family relay</string>
+    <string name="local_only">Only on this phone</string>
+    <string name="active_route">Active · %1$s</string>
+    <string name="disconnect">Forget settings</string>
+    <string name="activate">Activate</string>
+    <string name="family_to">both parents</string>
+    <string name="family_for">both parents</string>
+    <string name="distinct_parents">Enter two different numbers with country codes</string>
 </resources>

@@ -120,7 +120,7 @@ final class Parents {
         spacer(p);
         p.addView(a.action(a.getString(R.string.relay_settings),0xffe1d3fa,()->{
             pendingLanguage=languages.getSelectedItemPosition();
-            configureRelay();
+            channels();
         }),-1,-2);
         spacer(p);
         if(kiosk.owner()){
@@ -190,34 +190,85 @@ final class Parents {
         });
     }
 
+private void channels(){
+        LinearLayout p=a.column();
+        Messaging m=a.messaging;
+        int label=R.string.local_only;
+        if(m.directConfigured())label=R.string.personal;
+        if(m.mode()==MessageRoute.RELAY)label=R.string.use_relay;
+        p.addView(a.label(a.getString(R.string.active_route,a.getString(label)),16,GREEN,true));
+        spacer(p);
+        p.addView(a.action(a.getString(R.string.personal),0xffb7dbfc,this::personal),-1,-2);
+        spacer(p);
+        p.addView(a.action(a.getString(R.string.use_relay),0xffe1d3fa,this::configureRelay),-1,-2);
+        spacer(p);
+        p.addView(a.action(a.getString(R.string.local_only),0xffeeeadd,()->{m.local();edit();}),-1,-2);
+        AlertDialog d=dialog(a.getString(R.string.choose_mode),p,null);
+        d.getButton(-2).setOnClickListener(v->edit());
+    }
+
+    private void forget(LinearLayout p,MessageRoute route){
+        spacer(p);
+        p.addView(a.action(a.getString(R.string.disconnect),0xffffd7c6,()->{
+            close();
+            active=new AlertDialog.Builder(a).setTitle(R.string.disconnect)
+                    .setNegativeButton(R.string.back,(d,i)->channels())
+                    .setPositiveButton(R.string.yes,(d,i)->{a.messaging.forget(route);channels();}).show();
+        }),-1,-2);
+    }
+
+    private void personal(){
+        LinearLayout p=a.column();
+        p.addView(a.label(a.getString(R.string.personal_help),15,INK,false));
+        EditText[] phones=new EditText[2];
+        for(int i=0;i<2;i++){
+            p.addView(a.label(a.name(i),15,INK,true));
+            phones[i]=field(p,"+…",InputType.TYPE_CLASS_PHONE,a.messaging.phone(i));
+        }
+        if(!a.messaging.phone(0).isEmpty())forget(p,MessageRoute.DIRECT);
+        AlertDialog d=dialog(a.getString(R.string.personal),p,a.getString(R.string.activate));
+        d.getButton(-2).setOnClickListener(v->channels());
+        d.getButton(-1).setOnClickListener(v->{
+            if(!a.messaging.direct(phones[0].getText().toString().replaceAll("[ ()-]",""),
+                    phones[1].getText().toString().replaceAll("[ ()-]",""))){
+                a.toast(a.getString(R.string.distinct_parents));return;
+            }
+            channels();
+        });
+    }
+
     private void configureRelay(){
         LinearLayout p=a.column();
+        Messaging m=a.messaging;
         p.addView(a.label(a.getString(R.string.relay_instructions),15,INK,false));
-        EditText url=field(p,"https://…",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI,a.relay.address());
+        EditText url=field(p,"https://…",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI,m.address());
         EditText key=field(p,a.getString(R.string.device_key),InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD,"");
-        TextView status=a.label(a.relay.enabled()?a.relay.status():a.getString(R.string.relay_missing),15,GREEN,true);
+        if(m.mode()==MessageRoute.RELAY && m.sends())verification(p,()->url.getText().toString().equals(m.address()) && key.length()==0);
+        if(!m.address().isEmpty())forget(p,MessageRoute.RELAY);
+        AlertDialog d=dialog(a.getString(R.string.use_relay),p,a.getString(R.string.activate));
+        d.getButton(-2).setOnClickListener(v->channels());
+        d.getButton(-1).setOnClickListener(v->{
+            String u=url.getText().toString().trim().replaceAll("/+$","");
+            if(!m.relay(u,key.getText().toString().trim())){
+                a.toast(a.getString(R.string.relay_error));return;
+            }
+            channels();
+        });
+    }
+
+    private void verification(LinearLayout p,java.util.function.BooleanSupplier unchanged){
+        TextView status=a.label(a.messaging.status(),15,GREEN,true);
         status.setAccessibilityLiveRegion(android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE);
         p.addView(status,-1,-2);
         TextView check=a.action(a.getString(R.string.verify_relay),0xffb7dbfc,()->{});
         p.addView(check,-1,-2);
-        AlertDialog d=dialog(a.getString(R.string.vpn_only),p,a.getString(R.string.save));
-        d.getButton(-2).setOnClickListener(v->edit());
         check.setOnClickListener(v->{
-            if(!url.getText().toString().trim().equals(a.relay.address()) || key.length()!=0){
-                status.setText(R.string.save_first);return;
-            }
+            if(!unchanged.getAsBoolean()){status.setText(R.string.save_first);return;}
             status.setText(R.string.checking);
             check.setEnabled(false);
-            a.relay.verify(message->{
-                if(d.isShowing()){status.setText(message);check.setEnabled(true);}
+            a.messaging.verify(message->{
+                if(status.isAttachedToWindow()){status.setText(message);check.setEnabled(true);}
             });
-        });
-        d.getButton(-1).setOnClickListener(v->{
-            String u=url.getText().toString().trim().replaceAll("/+$","");
-            if(!a.relay.configure(u,key.getText().toString().trim())){
-                a.toast(a.getString(R.string.relay_error));return;
-            }
-            a.home();edit();
         });
     }
 

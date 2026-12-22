@@ -29,7 +29,7 @@ public final class MainActivity extends Activity {
     private Album album;
     private Kiosk kiosk;
     private Parents parents;
-    Relay relay;
+    Messaging messaging;
     Calls calls;
     private TextView status;
     private LinearLayout body;
@@ -49,10 +49,10 @@ public final class MainActivity extends Activity {
         body.setPadding(dp(16),dp(8),dp(16),dp(12));
         scroll.addView(body);
         setContentView(scroll);
-        relay=new Relay(this);
         notes=new Notes(this);
         album=new Album(this);
         kiosk=new Kiosk(this);
+        messaging=new Messaging(this,kiosk);
         calls=new Calls(this,kiosk);
         parents=new Parents(this,kiosk);
         if(android.os.Build.VERSION.SDK_INT>=33){
@@ -207,15 +207,15 @@ public final class MainActivity extends Activity {
         CallPlan audio=calls.plan(who,CallPlan.Mode.AUDIO);
         boolean sim=audio.live && audio.provider==CallPlan.Provider.SIM;
         boolean online=audio.live || calls.plan(who,CallPlan.Mode.VIDEO).live;
-        if(relay.enabled()){
-            status.setText(getString(sim?R.string.relay_live:online?R.string.relay_online:R.string.relay_demo,relay.status()));
+        if(messaging.sends() || messaging.directConfigured()){
+            status.setText(getString(sim?R.string.relay_live:online?R.string.relay_online:R.string.relay_demo,messaging.status()));
         }else{
             status.setText(kiosk.locked()?R.string.mode_kiosk:sim?R.string.mode_live:online?R.string.mode_online:R.string.mode_demo);
         }
     }
     @Override protected void onResume(){
         super.onResume();
-        relay.resume();
+        messaging.resume();
         kiosk.restore();
         home();
     }
@@ -227,8 +227,8 @@ public final class MainActivity extends Activity {
 
 
     private void settings(){parents.unlock();}
-    private void record(boolean video){notes.record(who,video);}
-    private void messages(){relay.check();notes.messages(who);}
+    private void record(boolean video){if(!messaging.openChat(who))notes.record(who,video);}
+    private void messages(){if(!messaging.openChat(who)){messaging.check();notes.messages(who);}}
 
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] grants) {
         super.onRequestPermissionsResult(code,permissions,grants);
@@ -238,7 +238,7 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onPause() {
-        relay.pause();
+        messaging.pause();
         calls.close();
         parents.close();
         notes.close();

@@ -56,15 +56,14 @@
     <string name="pin_wrong">PIN 码有误</string>
     <string name="keystore_error">密钥库不可用</string>
     <string name="sim_calls">开启语音通话</string>
-    <string name="relay_settings">Telegram 消息 · VPN</string>
+    <string name="relay_settings">Telegram 与消息</string>
     <string name="exit_kiosk">退出专用模式</string>
     <string name="setup_kiosk">设置专用模式</string>
     <string name="owner_required">专用模式需要设备所有者权限</string>
     <string name="save">保存</string>
     <string name="phone_error">请输入以 + 和国家代码开头的完整号码</string>
-    <string name="relay_instructions">语音和视频消息通过家庭中继发送。机器人令牌和家长 ID 保存在服务器上。清空两项即可断开连接。</string>
+    <string name="relay_instructions">通过 VPN 连接自建 HTTPS 中继。服务器可以读取录制内容并保存机器人令牌。</string>
     <string name="device_key">设备密钥</string>
-    <string name="vpn_only">仅通过 VPN 连接</string>
     <string name="relay_error">请输入不含路径的 HTTPS 地址和 64 位密钥（0–9、a–f）。</string>
     <string name="enable_kiosk">开启专用模式？</string>
     <string name="kiosk_details">开启后只能使用“在身边”。点按锁图标并输入 PIN 码即可退出。当前版本的专用模式仅支持模拟通话。请仅在测试设备上使用。</string>
@@ -89,7 +88,6 @@
     <string name="system_language">跟随系统</string>
     <string name="from_mom">妈妈</string>
     <string name="from_dad">爸爸</string>
-    <string name="relay_missing">未配置中继</string>
     <string name="verify_relay">检查机器人和聊天</string>
     <string name="save_first">请先保存更改</string>
     <string name="bot_ready">已找到机器人和两个私人聊天</string>
@@ -129,4 +127,20 @@
     <string name="previous">上一项</string>
     <string name="next">下一项</string>
     <string name="album_delete">要从相册删除吗？删除后无法恢复。</string>
+    <string name="choose_mode">消息接收方式</string>
+    <string name="personal">个人 Telegram</string>
+    <string name="personal_help">使用已登录的 Telegram 账号。语音、视频留言和回复会在专用模式外打开完整聊天。请填写两个号码，确保 VPN 覆盖 Telegram。</string>
+    <string name="direct_locked">专用模式下无法打开聊天</string>
+    <string name="need_client">请安装 Telegram</string>
+    <string name="chat_with">Telegram · %1$s</string>
+    <string name="chat_warning">将打开完整的 Telegram 应用。请核对联系人并在聊天中录制消息。</string>
+    <string name="open_chat">打开聊天</string>
+    <string name="use_relay">家庭中继</string>
+    <string name="local_only">仅保存在本机</string>
+    <string name="active_route">当前 · %1$s</string>
+    <string name="disconnect">清除设置</string>
+    <string name="activate">启用</string>
+    <string name="family_to">父母双方</string>
+    <string name="family_for">父母双方</string>
+    <string name="distinct_parents">请输入两个带国家代码的不同号码</string>
 </resources>

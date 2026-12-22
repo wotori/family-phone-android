@@ -56,15 +56,14 @@
     <string name="pin_wrong">Неверный PIN</string>
     <string name="keystore_error">Хранилище ключей недоступно</string>
     <string name="sim_calls">Включить аудиозвонки</string>
-    <string name="relay_settings">Сообщения Telegram · VPN</string>
+    <string name="relay_settings">Telegram и сообщения</string>
     <string name="exit_kiosk">Выйти из киоска</string>
     <string name="setup_kiosk">Настроить киоск</string>
     <string name="owner_required">Для киоска нужен Device Owner</string>
     <string name="save">Сохранить</string>
     <string name="phone_error">Нужен полный номер с кодом страны и +</string>
-    <string name="relay_instructions">Голосовые и кружки идут через семейный шлюз. Токен бота и ID родителей остаются на сервере. Для отключения очистите оба поля.</string>
+    <string name="relay_instructions">Ваш HTTPS-шлюз через VPN. Сервер видит содержимое записей. Токен бота хранится на сервере.</string>
     <string name="device_key">Ключ устройства</string>
-    <string name="vpn_only">Только через VPN</string>
     <string name="relay_error">Нужны адрес HTTPS без пути и ключ из 64 символов 0–9, a–f</string>
     <string name="enable_kiosk">Включить киоск?</string>
     <string name="kiosk_details">Останется только «Рядом». Для выхода нажмите замок и введите PIN. В этой версии в киоске доступны лишь пробные звонки. Используйте только тестовый аппарат.</string>
@@ -89,7 +88,6 @@
     <string name="system_language">Как в системе</string>
     <string name="from_mom">мамы</string>
     <string name="from_dad">папы</string>
-    <string name="relay_missing">Шлюз не настроен</string>
     <string name="verify_relay">Проверить бота и чаты</string>
     <string name="save_first">Сначала сохраните изменения</string>
     <string name="bot_ready">Бот и оба личных чата найдены</string>
@@ -129,4 +127,20 @@
     <string name="previous">Назад</string>
     <string name="next">Вперёд</string>
     <string name="album_delete">Удалить из галереи? Вернуть файл не получится.</string>
+    <string name="choose_mode">Как общаться</string>
+    <string name="personal">Личный Telegram</string>
+    <string name="personal_help">Используется аккаунт в приложении Telegram. Голосовые, кружки и ответы открывают полный чат вне киоска. Введите оба номера и включите VPN для Telegram.</string>
+    <string name="direct_locked">Чат недоступен в киоске</string>
+    <string name="need_client">Установите Telegram</string>
+    <string name="chat_with">Telegram · %1$s</string>
+    <string name="chat_warning">Откроется весь Telegram. Проверь, кому пишешь, и запиши сообщение в чате.</string>
+    <string name="open_chat">Открыть чат</string>
+    <string name="use_relay">Свой шлюз</string>
+    <string name="local_only">Только на телефоне</string>
+    <string name="active_route">Сейчас · %1$s</string>
+    <string name="disconnect">Забыть настройки</string>
+    <string name="activate">Включить</string>
+    <string name="family_to">обоим</string>
+    <string name="family_for">обоих родителей</string>
+    <string name="distinct_parents">Введите два разных номера с кодом страны</string>
 </resources>

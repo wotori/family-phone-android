@@ -2,7 +2,6 @@ package io.wotori.family;
 
 import android.Manifest;
 import android.app.AlertDialog;
-import android.content.Context;
 import android.content.pm.PackageManager;
 import android.graphics.SurfaceTexture;
 import android.hardware.camera2.*;
@@ -63,7 +62,7 @@ final class Notes {
         }else pane.addView(new Art(a,Art.Shape.VOICE),a.dp(80),a.dp(80));
         pane.addView(time,-1,a.dp(54));
         pane.addView(a.action(a.getString(R.string.stop),0xffffb69b,this::stop),-1,-2);
-        show(a.getString(movie?R.string.video_to:R.string.voice_to,a.from(who)),pane);
+        show(a.getString(movie?R.string.video_to:R.string.voice_to,a.messaging.shared()?a.getString(R.string.family_for):a.from(who)),pane);
         if(!movie) prepare(token,null,null,0,time);
     }
 
@@ -211,7 +210,7 @@ final class Notes {
 
     void messages(int who) {
         parent=who;
-        File[] files=directory(a,who).listFiles((dir,name)->name.endsWith(".mp4")||name.endsWith(".m4a"));
+        File[] files=a.messaging.directory(who).listFiles((dir,name)->name.endsWith(".mp4")||name.endsWith(".m4a")||name.endsWith(".ogg"));
         if(files==null||files.length==0){a.toast(a.getString(R.string.empty));return;}
         Arrays.sort(files,Comparator.comparingLong(File::lastModified).reversed());
         String[] items=new String[files.length];
@@ -230,12 +229,6 @@ final class Notes {
                 .setNegativeButton(a.getString(R.string.back),null).show();
     }
 
-    static File directory(Context c,int who) {
-        File dir=new File(c.getFilesDir(),"notes-"+who);
-        dir.mkdirs();
-        return dir;
-    }
-
     private void play(File f,boolean review) {
         close();
         if(review)draft=f;
@@ -248,30 +241,30 @@ final class Notes {
         else p.addView(new Art(a,Art.Shape.VOICE),a.dp(70),a.dp(70));
         p.addView(replay,-1,-2);
         if(review){
-            boolean connected=a.relay.enabled();
-            TextView save=a.action(connected?a.getString(R.string.send_to,a.to(parent)):a.getString(R.string.save_demo),0xffa9e7cc,()->{
-                File saved=new File(directory(a,parent),"local-"+UUID.randomUUID()+(movie?".mp4":".m4a"));
+            boolean connected=a.messaging.sends();
+            TextView save=a.action(connected?a.getString(R.string.send_to,a.messaging.to(parent)):a.getString(R.string.save_demo),0xffa9e7cc,()->{
+                File saved=new File(a.messaging.directory(parent),"local-"+UUID.randomUUID()+(movie?".mp4":".m4a"));
                 if(!f.renameTo(saved)){
                     a.toast(a.getString(R.string.save_failed));return;
                 }
                 draft=null;close();
-                if(connected)a.relay.send(saved,parent,movie);
+                if(connected)a.messaging.send(saved,parent,movie);
                 else a.toast(a.getString(R.string.saved));
             });
             p.addView(save,-1,-2);
         }else {
-            if(a.relay.enabled() && f.getName().startsWith("local-")){
-                p.addView(a.action(a.getString(R.string.send_to,a.to(parent)),0xffa9e7cc,()->
-                        new AlertDialog.Builder(a).setTitle(a.getString(R.string.resend,a.to(parent)))
+            if(a.messaging.sends() && f.getName().startsWith("local-")){
+                p.addView(a.action(a.getString(R.string.send_to,a.messaging.to(parent)),0xffa9e7cc,()->
+                        new AlertDialog.Builder(a).setTitle(a.getString(R.string.resend,a.messaging.to(parent)))
                                 .setMessage(a.getString(R.string.duplicate))
                                 .setNegativeButton(a.getString(R.string.no),null)
-                                .setPositiveButton(a.getString(R.string.yes),(d,i)->{close();a.relay.send(f,parent,movie);}).show()),-1,-2);
+                                .setPositiveButton(a.getString(R.string.yes),(d,i)->{close();a.messaging.send(f,parent,movie);}).show()),-1,-2);
             }
             p.addView(a.action(a.getString(R.string.delete),0xffffc5a9,()->new AlertDialog.Builder(a)
                 .setMessage(a.getString(R.string.delete_confirm)).setNegativeButton(a.getString(R.string.back),null)
                 .setPositiveButton(a.getString(R.string.delete),(d,i)->{close();if(!f.delete())a.toast(a.getString(R.string.delete_failed));}).show()),-1,-2);
         }
-        show(review?a.getString(R.string.review,a.from(parent)):a.name(parent),p);
+        show(review?a.getString(R.string.review,a.messaging.shared()?a.getString(R.string.family_for):a.from(parent)):a.name(parent),p);
         if(!movie)load(token,f,null,replay);
     }
 

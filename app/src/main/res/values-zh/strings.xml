@@ -121,4 +121,12 @@
     <string name="audio_permission">录制视频需要麦克风权限</string>
     <string name="album_saved">已保存到相册</string>
     <string name="camera_time">● %1$02d:%2$02d / 02:00</string>
+    <string name="album_empty">这里还没有照片和视频，点按相机开始拍摄吧！</string>
+    <string name="album_clip">视频 %1$d</string>
+    <string name="album_photo">照片 %1$d</string>
+    <string name="album_error">无法打开文件</string>
+    <string name="position">%1$d / %2$d</string>
+    <string name="previous">上一项</string>
+    <string name="next">下一项</string>
+    <string name="album_delete">要从相册删除吗？删除后无法恢复。</string>
 </resources>

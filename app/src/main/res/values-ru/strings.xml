@@ -121,4 +121,12 @@
     <string name="audio_permission">Для видео нужен микрофон</string>
     <string name="album_saved">Сохранено в галерее</string>
     <string name="camera_time">● %1$02d:%2$02d / 02:00</string>
+    <string name="album_empty">Здесь будут твои фото и видео. Нажми на камеру!</string>
+    <string name="album_clip">Видео %1$d</string>
+    <string name="album_photo">Фото %1$d</string>
+    <string name="album_error">Не удалось открыть</string>
+    <string name="position">%1$d / %2$d</string>
+    <string name="previous">Назад</string>
+    <string name="next">Вперёд</string>
+    <string name="album_delete">Удалить из галереи? Вернуть файл не получится.</string>
 </resources>

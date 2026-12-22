@@ -184,6 +184,7 @@ public final class MainActivity extends Activity {
         band(lower,68,1);
         LinearLayout media=row();
         tile(media,R.string.camera,CAMERA,0xffffe6a6,album::camera);
+        tile(media,R.string.gallery,GALLERY,0xffcbe6df,album::gallery);
         band(media,68,1);
         LinearLayout inbox=row();
         inbox.setBackground(fill(WHITE,0));

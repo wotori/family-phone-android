@@ -57,7 +57,17 @@ Reopen **Telegram messages · VPN** and tap **Check bot and chats**. This checks
 
 The app binds relay HTTPS requests to the active VPN. It checks for incoming notes roughly every 30 seconds while open. There is no background delivery. Reopen **Messages** after a notification. If the connection drops, a local copy remains. Check the chat for duplicates before resending from the preview.
 
-## Testing 0.3
+## Camera and Gallery
+
+**Camera** starts with the rear lens when available. Switch lenses with the circular arrows. Tap **Photo** for a JPEG or **Video** to record an MP4 with sound. Allow camera access and, for video, microphone access. After granting microphone access, tap **Video** again. Tap **Stop** to save, or wait for the two-minute limit.
+
+**Gallery** shows the newest captures first. Tap a thumbnail to open it. Swipe or use the arrows, pause or replay a video, and confirm before deleting. Children can delete captures. Deletion is permanent.
+
+Photos and movies stay in the app’s private storage, separate from messages. They are never forwarded to Telegram. No access to the system media library is requested. Uninstalling or clearing app data removes the album. Camera and Gallery work in kiosk mode. These screenshots show the emulator’s virtual camera.
+
+<img src="docs/camera.png" alt="Camera" width="210"> <img src="docs/gallery.png" alt="Gallery" width="210">
+
+## Testing 0.4
 
 Language switching was tested on a 480 × 854 Android 16 emulator (API 36). Use this checklist for other devices.
 

@@ -16,7 +16,6 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.io.File;
-import java.text.SimpleDateFormat;
 import java.util.*;
 
 import static io.wotori.family.MainActivity.*;
@@ -208,26 +207,9 @@ final class Notes {
         play(f,true);
     }
 
-    void messages(int who) {
-        parent=who;
-        File[] files=a.messaging.directory(who).listFiles((dir,name)->name.endsWith(".mp4")||name.endsWith(".m4a")||name.endsWith(".ogg"));
-        if(files==null||files.length==0){a.toast(a.getString(R.string.empty));return;}
-        Arrays.sort(files,Comparator.comparingLong(File::lastModified).reversed());
-        String[] items=new String[files.length];
-        Locale locale=a.getResources().getConfiguration().getLocales().get(0);
-        String pattern=android.text.format.DateFormat.getBestDateTimePattern(locale,"MMddHHmm");
-        SimpleDateFormat fmt=new SimpleDateFormat(pattern,locale);
-        for(int i=0;i<files.length;i++){
-            String name=files[i].getName();
-            boolean movie=name.endsWith(".mp4");
-            String when=fmt.format(files[i].lastModified());
-            int sender=a.messaging.shared() && name.startsWith("in-1-")?1:a.messaging.shared()?0:who;
-            items[i]=name.startsWith("in-")
-                    ? a.getString(movie?R.string.received_video:R.string.received_voice,a.from(sender),when)
-                    : a.getString(movie?R.string.my_video:R.string.my_voice,when);
-        }
-        new AlertDialog.Builder(a).setTitle(a.messaging.shared()?a.getString(R.string.family_chat):a.name(who)).setItems(items,(d,i)->play(files[i],false))
-                .setNegativeButton(a.getString(R.string.back),null).show();
+    void open(ChatEntry entry) {
+        parent=entry.parent;
+        play(entry.file,false);
     }
 
     private void play(File f,boolean review) {
@@ -263,9 +245,11 @@ final class Notes {
             }
             p.addView(a.action(a.getString(R.string.delete),0xffffc5a9,()->new AlertDialog.Builder(a)
                 .setMessage(a.getString(R.string.delete_confirm)).setNegativeButton(a.getString(R.string.back),null)
-                .setPositiveButton(a.getString(R.string.delete),(d,i)->{close();if(!f.delete())a.toast(a.getString(R.string.delete_failed));}).show()),-1,-2);
+                .setPositiveButton(a.getString(R.string.delete),(d,i)->{close();if(!f.delete())a.toast(a.getString(R.string.delete_failed));else a.refreshChat();}).show()),-1,-2);
         }
-        show(review?a.getString(R.string.review,a.messaging.shared()?a.getString(R.string.family_for):a.from(parent)):a.messaging.shared()?a.getString(R.string.family_chat):a.name(parent),p);
+        String title=review?a.getString(R.string.review,a.messaging.shared()?a.getString(R.string.family_for):a.from(parent))
+                :f.getName().startsWith("in-")?a.name(parent):a.getString(R.string.chat_me,a.messaging.to(parent));
+        show(title,p);
         if(!movie)load(token,f,null,replay);
     }
 

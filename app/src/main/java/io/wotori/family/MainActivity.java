@@ -26,6 +26,7 @@ public final class MainActivity extends Activity {
 
     private int who;
     private Notes notes;
+    private FamilyChat chat;
     private Album album;
     private Kiosk kiosk;
     private Parents parents;
@@ -189,7 +190,7 @@ public final class MainActivity extends Activity {
         LinearLayout inbox=row();
         inbox.setBackground(fill(WHITE,0));
         inbox.addView(new Art(this,PLAY),dp(28),dp(28));
-        TextView caption=label(messaging.shared()?getString(R.string.family_chat):getString(R.string.messages_for,name(who)),16,INK,true);
+        TextView caption=label(messaging.directConfigured()?getString(R.string.messages_for,name(who)):getString(R.string.family_chat),16,INK,true);
         caption.setPadding(dp(8),0,0,0);
         inbox.addView(caption);
         inbox.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
@@ -232,7 +233,15 @@ public final class MainActivity extends Activity {
 
     private void settings(){parents.unlock();}
     private void record(boolean video){if(!messaging.openChat(who))notes.record(who,video);}
-    private void messages(){if(!messaging.openChat(who)){messaging.check();notes.messages(who);}}
+    private void messages(){
+        if(messaging.openChat(who))return;
+        chat=new FamilyChat(this,notes);
+        chat.show();
+        messaging.check();
+    }
+
+    void chatClosed(FamilyChat closed){if(chat==closed)chat=null;}
+    void refreshChat(){if(chat!=null)chat.refresh();}
 
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] grants) {
         super.onRequestPermissionsResult(code,permissions,grants);
@@ -242,6 +251,7 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onPause() {
+        if(chat!=null){chat.dismiss();chat=null;}
         messaging.pause();
         calls.close();
         parents.close();

@@ -24,10 +24,6 @@
     <string name="close">Закрыть</string>
     <string name="short_record">Запиши хотя бы секунду</string>
     <string name="empty">Пока нет сообщений</string>
-    <string name="received_voice">Аудио от %1$s · %2$s</string>
-    <string name="received_video">Видео от %1$s · %2$s</string>
-    <string name="my_voice">Моё аудио · %1$s</string>
-    <string name="my_video">Моё видео · %1$s</string>
     <string name="back">Назад</string>
     <string name="loading">Загрузка…</string>
     <string name="save_demo">Сохранить в демо</string>
@@ -165,4 +161,7 @@
     <string name="read_ids">Получить ID</string>
     <string name="pair_missing">Проверьте токен бота и обе команды</string>
     <string name="verify_ids">Сверьте ID перед включением</string>
+    <string name="chat_all">Все</string>
+    <string name="chat_audio">Голосовое</string>
+    <string name="chat_me">Я → %1$s</string>
 </resources>

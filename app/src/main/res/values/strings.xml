@@ -24,10 +24,6 @@
     <string name="close">Close</string>
     <string name="short_record">Record for at least one second</string>
     <string name="empty">No messages yet</string>
-    <string name="received_voice">Voice from %1$s · %2$s</string>
-    <string name="received_video">Video from %1$s · %2$s</string>
-    <string name="my_voice">My voice note · %1$s</string>
-    <string name="my_video">My video · %1$s</string>
     <string name="back">Back</string>
     <string name="loading">Loading…</string>
     <string name="save_demo">Save on phone</string>
@@ -165,4 +161,7 @@
     <string name="read_ids">Read IDs</string>
     <string name="pair_missing">Check the bot token and both commands</string>
     <string name="verify_ids">Verify the IDs before activation</string>
+    <string name="chat_all">All</string>
+    <string name="chat_audio">Voice note</string>
+    <string name="chat_me">Me → %1$s</string>
 </resources>

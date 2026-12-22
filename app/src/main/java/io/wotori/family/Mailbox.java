@@ -126,7 +126,10 @@ abstract class Mailbox {
                 if(stopped)return;
                 polling=false;
                 state=parent==-2?R.string.offline:R.string.connected;
-                if(parent>=0)a.toast(a.getString(R.string.new_message,a.name(parent)));
+                if(parent>=0){
+                    a.toast(a.getString(R.string.new_message,a.name(parent)));
+                    a.refreshChat();
+                }
                 a.updateStatus();
                 ui.postDelayed(tick,parent>=0?1000:30000);
             });

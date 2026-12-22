@@ -24,10 +24,6 @@
     <string name="close">关闭</string>
     <string name="short_record">请至少录一秒</string>
     <string name="empty">还没有消息</string>
-    <string name="received_voice">%1$s的语音 · %2$s</string>
-    <string name="received_video">%1$s的视频 · %2$s</string>
-    <string name="my_voice">我的语音 · %1$s</string>
-    <string name="my_video">我的视频 · %1$s</string>
     <string name="back">返回</string>
     <string name="loading">加载中…</string>
     <string name="save_demo">保存到手机</string>
@@ -165,4 +161,7 @@
     <string name="read_ids">读取 ID</string>
     <string name="pair_missing">请检查机器人令牌和两条指令</string>
     <string name="verify_ids">启用前请核对 ID</string>
+    <string name="chat_all">全部</string>
+    <string name="chat_audio">语音</string>
+    <string name="chat_me">我 → %1$s</string>
 </resources>

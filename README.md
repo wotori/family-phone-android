@@ -49,7 +49,11 @@ Unlock parent settings, tap **Set up kiosk mode** and confirm. Only Ryadom is al
 
 ## Voice and video notes
 
-Grant microphone and camera permissions when prompted, then tap the recording button again. Tap **Stop** or wait 20 seconds. In the demo, review and tap **Save on phone**. Closing the preview discards the draft. **Messages** shows only the selected parent’s recordings. Saved notes stay in private app storage until deleted.
+Grant microphone and camera permissions when prompted, then tap the recording button again. Tap **Stop** or wait 20 seconds. In the demo, review and tap **Save on phone**. Closing the preview discards the draft. Saved notes stay in private app storage until deleted.
+
+Open **Family chat** and tap a card to play a voice or video note. The latest arrivals appear first. Mom has peach cards, Dad has blue cards and the child has green cards. The Mom and Dad tabs filter the list on the child’s device. The recipient on the home screen stays the same. In group mode, recordings for both parents appear only under All. Personal Telegram opens its own chat history in Telegram.
+
+<img src="docs/chat-en.png" alt="Family chat with sample recordings" width="255">
 
 ### Shared family chat
 
@@ -85,11 +89,11 @@ Photos and movies stay in the app’s private storage, separate from messages. T
 
 <img src="docs/camera.png" alt="Camera" width="210"> <img src="docs/gallery.png" alt="Gallery" width="210">
 
-## Testing 0.5
+## Testing 0.6
 
 Language switching was tested on a 480 × 854 Android 16 emulator (API 36). Use this checklist for other devices.
 
-1. Change the language and restart. Record and save a video for Mom and a voice note for Dad. Check that each message list shows the right notes.
+1. Change the language and restart. Record and save a video for Mom and a voice note for Dad. Open Family chat and check All, Mom and Dad. Scroll down, play a note and close the player. Check that the list keeps its position.
 2. On a clean test emulator enable kiosk mode. Try Back, Home and Recents. Check `adb -s emulator-5582 shell dumpsys activity activities` for `mLockTaskModeState=LOCKED`.
 3. Reboot and check that Ryadom opens. Test recording. Try an incorrect PIN, then the correct PIN. Exit the kiosk and verify `NONE` and the normal launcher.
 4. Configure a test relay without VPN. Expect **VPN required** and a local copy after sending. Run `python3 -B -m unittest -v` from `relay` to test against a simulated Telegram service.

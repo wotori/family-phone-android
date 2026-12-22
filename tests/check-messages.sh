@@ -6,8 +6,9 @@ dir=$(mktemp -d)
 trap 'rm -f "$dir"/classes/io/wotori/family/*.class "$dir"/dex/classes.dex
       rmdir "$dir"/classes/io/wotori/family "$dir"/classes/io/wotori "$dir"/classes/io "$dir"/classes "$dir"/dex "$dir"' EXIT
 mkdir -p "$dir/classes" "$dir/dex"
-javac -d "$dir/classes" "$src/MessageRoute.java" tests/MessageRouteTest.java
+javac -d "$dir/classes" "$src/MessageRoute.java" tests/MessageRouteTest.java "$src/ChatEntry.java" tests/ChatEntryTest.java
 java -ea -cp "$dir/classes" io.wotori.family.MessageRouteTest
+java -ea -cp "$dir/classes" io.wotori.family.ChatEntryTest
 if [ "$#" -eq 0 ]; then exit 0; fi
 case "$1" in emulator-[0-9]*) ;; *) echo 'Use a disposable emulator' >&2; exit 1;; esac
 adb="$ANDROID_HOME/platform-tools/adb"

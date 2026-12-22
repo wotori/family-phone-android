@@ -29,13 +29,14 @@ public final class MainActivity extends Activity {
     private Kiosk kiosk;
     private Parents parents;
     Relay relay;
+    Calls calls;
     private TextView status;
     private LinearLayout body;
     private ScrollView scroll;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        who = state == null ? 0 : state.getInt("who");
+        who = state == null ? getSharedPreferences("parent",0).getInt("recipient",0) : state.getInt("who");
         scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         scroll.setOnApplyWindowInsetsListener((v,i)->{
@@ -50,6 +51,7 @@ public final class MainActivity extends Activity {
         relay=new Relay(this);
         notes=new Notes(this);
         kiosk=new Kiosk(this);
+        calls=new Calls(this,kiosk);
         parents=new Parents(this,kiosk);
         if(android.os.Build.VERSION.SDK_INT>=33){
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
@@ -114,22 +116,45 @@ public final class MainActivity extends Activity {
         p.setMargins(0,dp(4),0,dp(4));
         body.addView(v,p);
     }
-    void tile(LinearLayout parent,String title,Art.Shape icon,int color,int index,Runnable run) {
-        LinearLayout cell=column();
-        boolean person=index>=0;
-        cell.setBackground(fill(color,person && who==index ? GREEN : 0));
-        cell.setContentDescription(title);
-        if(person) cell.setSelected(index==who);
-        int w=dp(person?55:39);
-        cell.addView(new Art(this,icon),w,w);
-        TextView t=label(title,person?19:17,INK,true);
-        t.setPadding(0,dp(4),0,0);
-        cell.addView(t);
-        clickable(cell,run);
+    void cell(LinearLayout row,View view){
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-1,1);
-        int gap=dp(4);
-        if(parent.getChildCount()==0) p.rightMargin=gap; else p.leftMargin=gap;
-        parent.addView(cell,p);
+        if(row.getChildCount()==0)p.rightMargin=dp(4);else p.leftMargin=dp(4);
+        row.addView(view,p);
+    }
+
+    void tile(LinearLayout parent,int text,Art.Shape icon,int color,Runnable run) {
+        LinearLayout item=column();
+        item.setBackground(fill(color,0));
+        item.setContentDescription(getString(text));
+        item.addView(new Art(this,icon),dp(36),dp(36));
+        item.addView(label(getString(text),16,INK,true));
+        clickable(item,run);
+        cell(parent,item);
+    }
+
+    void contact(LinearLayout parent,int id) {
+        boolean selected=id==who;
+        LinearLayout item=column();
+        item.setContentDescription(name(id));
+        item.setSelected(selected);
+        Art avatar=new Art(this,id==0?MOM:DAD);
+        int pad=dp(5);
+        avatar.setPadding(pad,pad,pad,pad);
+        GradientDrawable ring=fill(WHITE,selected?GREEN:0);
+        ring.setShape(GradientDrawable.OVAL);
+        avatar.setBackground(ring);
+        item.addView(avatar,dp(62),dp(62));
+        TextView title=label(name(id),17,selected?WHITE:INK,true);
+        if(selected)title.setBackground(fill(GREEN,0));
+        title.setPadding(dp(12),0,dp(12),dp(1));
+        item.addView(title,-2,-2);
+        clickable(item,()->{
+            if(who==id)return;
+            who=id;
+            getSharedPreferences("parent",0).edit().putInt("recipient",id).apply();
+            home();
+        });
+        cell(parent,item);
     }
     void toast(String text) { Toast.makeText(this,text,Toast.LENGTH_SHORT).show(); }
     void home() {
@@ -146,31 +171,41 @@ public final class MainActivity extends Activity {
         clickable(lock,this::settings);
         top.addView(lock,dp(48),dp(48));
         band(top,48,0);
-        LinearLayout people=row();
-        for(int i=0;i<2;i++){
-            int id=i;
-            tile(people,name(i),i==0?MOM:DAD,WHITE,i,()->{who=id;home();});
-        }
-        band(people,100,1);
-        band(label(getString(R.string.send_to,to(who)),16,GREEN,true),30,0);
-        LinearLayout upper=row(),lower=row();
-        tile(upper,getString(R.string.voice),VOICE,0xffffc5a9,-1,()->record(false));
-        tile(upper,getString(R.string.video),VIDEO,0xffb7dbfc,-1,()->record(true));
-        tile(lower,getString(R.string.call),PHONE,0xffa9e7cc,-1,this::call);
-        tile(lower,getString(R.string.messages),PLAY,0xffe1d3fa,-1,this::messages);
-        band(upper,90,1);
-        band(lower,90,1);
         status=label("",14,0xff546665,false);
-        band(status,26,0);
+        band(status,24,0);
+        LinearLayout upper=row(),lower=row();
+        tile(upper,R.string.call,PHONE,0xffa9e7cc,()->calls.confirm(who,CallPlan.Mode.AUDIO));
+        tile(upper,R.string.video_call,VIDEO,0xffb7dbfc,()->calls.confirm(who,CallPlan.Mode.VIDEO));
+        tile(lower,R.string.voice,VOICE,0xffffc5a9,()->record(false));
+        tile(lower,R.string.video,NOTE,0xffe1d3fa,()->record(true));
+        band(upper,82,1);
+        band(lower,82,1);
+        LinearLayout inbox=row();
+        inbox.setBackground(fill(WHITE,0));
+        inbox.addView(new Art(this,PLAY),dp(28),dp(28));
+        TextView caption=label(getString(R.string.messages_for,name(who)),16,INK,true);
+        caption.setPadding(dp(8),0,0,0);
+        inbox.addView(caption);
+        inbox.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        clickable(inbox,this::messages);
+        band(inbox,48,0);
+        LinearLayout people=row();
+        people.setAccessibilityPaneTitle(getString(R.string.choose_parent));
+        contact(people,0);
+        contact(people,1);
+        band(people,94,0);
         updateStatus();
     }
 
     void updateStatus(){
-        String mode=kiosk.locked()?getString(R.string.mode_kiosk):parents.live()?getString(R.string.mode_live):getString(R.string.mode_demo);
+        CallPlan audio=calls.plan(who,CallPlan.Mode.AUDIO);
+        boolean sim=audio.live && audio.provider==CallPlan.Provider.SIM;
+        boolean online=audio.live || calls.plan(who,CallPlan.Mode.VIDEO).live;
         if(relay.enabled()){
-            mode=getString(parents.live()?R.string.relay_live:R.string.relay_demo,relay.status());
+            status.setText(getString(sim?R.string.relay_live:online?R.string.relay_online:R.string.relay_demo,relay.status()));
+        }else{
+            status.setText(kiosk.locked()?R.string.mode_kiosk:sim?R.string.mode_live:online?R.string.mode_online:R.string.mode_demo);
         }
-        status.setText(mode);
     }
     @Override protected void onResume(){
         super.onResume();
@@ -185,7 +220,6 @@ public final class MainActivity extends Activity {
     }
 
 
-    private void call(){parents.call(who);}
     private void settings(){parents.unlock();}
     private void record(boolean video){notes.record(who,video);}
     private void messages(){relay.check();notes.messages(who);}
@@ -198,6 +232,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onPause() {
         relay.pause();
+        calls.close();
         parents.close();
         notes.close();
         super.onPause();

@@ -1,13 +1,9 @@
 package io.wotori.family;
 
-import android.Manifest;
 import android.app.AlertDialog;
 import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
-import android.net.Uri;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
-import android.telecom.TelecomManager;
 import android.text.InputType;
 import android.util.Base64;
 import android.view.WindowManager;
@@ -25,6 +21,7 @@ final class Parents {
     private final SharedPreferences prefs;
     private final Kiosk kiosk;
     private AlertDialog active;
+    private int pendingLanguage;
 
     Parents(MainActivity a,Kiosk kiosk) {
         this.a=a;
@@ -96,6 +93,7 @@ final class Parents {
                 }
                 prefs.edit().putString("pin",Base64.encodeToString(code,Base64.NO_WRAP))
                         .remove("errors").remove("blocked").apply();
+                pendingLanguage=Languages.selected(a);
                 edit();
             }catch(Exception e){a.toast(a.getString(R.string.keystore_error));}
         });
@@ -112,17 +110,19 @@ final class Parents {
         ArrayAdapter<String> adapter=new ArrayAdapter<>(a,android.R.layout.simple_spinner_item,labels);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         languages.setAdapter(adapter);
-        languages.setSelection(Languages.selected(a));
+        languages.setSelection(pendingLanguage);
         p.addView(caption,-1,-2);
         p.addView(languages,-1,a.dp(48));
-        EditText[] numbers=new EditText[2];
-        for(int i=0;i<2;i++) numbers[i]=field(p,a.name(i)+"   +…",InputType.TYPE_CLASS_PHONE,
-                prefs.getString("tel"+i,""));
-        CheckBox real=new CheckBox(a);
-        real.setText(R.string.sim_calls);
-        real.setChecked(prefs.getBoolean("real",false));
-        p.addView(real,-1,-2);
-        p.addView(a.action(a.getString(R.string.relay_settings),0xffe1d3fa,this::configureRelay),-1,-2);
+        p.addView(a.action(a.getString(R.string.call_settings),0xffa9e7cc,()->{
+            pendingLanguage=languages.getSelectedItemPosition();
+            configureCalls();
+        }),-1,-2);
+        spacer(p);
+        p.addView(a.action(a.getString(R.string.relay_settings),0xffe1d3fa,()->{
+            pendingLanguage=languages.getSelectedItemPosition();
+            configureRelay();
+        }),-1,-2);
+        spacer(p);
         if(kiosk.owner()){
             boolean on=kiosk.enabled()||kiosk.locked();
             p.addView(a.action(on?a.getString(R.string.exit_kiosk):a.getString(R.string.setup_kiosk),0xffb7dbfc,()->{
@@ -133,17 +133,60 @@ final class Parents {
         }else p.addView(a.label(a.getString(R.string.owner_required),14,INK,false),-1,a.dp(50));
         AlertDialog d=dialog(a.getString(R.string.parents),p,a.getString(R.string.save));
         d.getButton(-1).setOnClickListener(v->{
+            close();a.home();
+            Languages.apply(a,languages.getSelectedItemPosition());
+        });
+    }
+
+    private void spacer(LinearLayout p){p.addView(new Space(a),-1,a.dp(8));}
+
+    private void configureCalls(){
+        LinearLayout p=a.column();
+        p.addView(a.label(a.getString(R.string.numbers),15,INK,true));
+        EditText[] numbers=new EditText[2];
+        for(int i=0;i<2;i++){
+            p.addView(a.label(a.name(i),14,INK,true));
+            numbers[i]=field(p,"+…",InputType.TYPE_CLASS_PHONE,prefs.getString("tel"+i,""));
+            numbers[i].setContentDescription(a.name(i));
+        }
+        CheckBox voice=new CheckBox(a);
+        voice.setText(R.string.sim_calls);
+        voice.setChecked(prefs.getBoolean("real",false));
+        p.addView(voice,-1,-2);
+        TextView caption=a.label(a.getString(R.string.voice_provider),15,INK,true);
+        Spinner audio=new Spinner(a);
+        audio.setId(android.view.View.generateViewId());
+        caption.setLabelFor(audio.getId());
+        audio.setPrompt(a.getString(R.string.voice_provider));
+        CallPlan.Provider[] providers=CallPlan.Provider.values();
+        ArrayAdapter<String> choices=new ArrayAdapter<>(a,android.R.layout.simple_spinner_item,new String[]{"SIM","Telegram"});
+        choices.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        audio.setAdapter(choices);
+        audio.setSelection(a.calls.audio().ordinal());
+        p.addView(caption,-1,-2);
+        p.addView(audio,-1,a.dp(48));
+        CheckBox video=new CheckBox(a);
+        video.setText(R.string.video_calls);
+        video.setChecked(prefs.getBoolean("videoCalls",false));
+        p.addView(video,-1,-2);
+        p.addView(a.label(a.getString(a.calls.installed()?R.string.tg_installed:R.string.no_telegram),14,GREEN,true));
+        spacer(p);
+        p.addView(a.label(a.getString(R.string.tg_warning),14,INK,false));
+        AlertDialog d=dialog(a.getString(R.string.call_settings),p,a.getString(R.string.save));
+        d.getButton(-2).setOnClickListener(v->edit());
+        d.getButton(-1).setOnClickListener(v->{
             SharedPreferences.Editor e=prefs.edit();
             for(int i=0;i<2;i++){
                 String tel=numbers[i].getText().toString().replaceAll("[ ()-]","");
-                if(!tel.matches("[+][1-9][0-9]{6,14}")&&(!tel.isEmpty()||real.isChecked())){
-                    numbers[i].setError(a.getString(R.string.phone_error));return;
+                if(!CallPlan.valid(tel) && (!tel.isEmpty() || voice.isChecked() || video.isChecked())){
+                    numbers[i].setError(a.getString(R.string.phone_error));
+                    numbers[i].requestFocus();return;
                 }
                 e.putString("tel"+i,tel);
             }
-            e.putBoolean("real",real.isChecked()).apply();
-            close();a.home();
-            Languages.apply(a,languages.getSelectedItemPosition());
+            e.putBoolean("real",voice.isChecked()).putBoolean("videoCalls",video.isChecked())
+                .putString("audioProvider",providers[audio.getSelectedItemPosition()].name()).apply();
+            a.home();edit();
         });
     }
 
@@ -158,6 +201,7 @@ final class Parents {
         TextView check=a.action(a.getString(R.string.verify_relay),0xffb7dbfc,()->{});
         p.addView(check,-1,-2);
         AlertDialog d=dialog(a.getString(R.string.vpn_only),p,a.getString(R.string.save));
+        d.getButton(-2).setOnClickListener(v->edit());
         check.setOnClickListener(v->{
             if(!url.getText().toString().trim().equals(a.relay.address()) || key.length()!=0){
                 status.setText(R.string.save_first);return;
@@ -173,7 +217,7 @@ final class Parents {
             if(!a.relay.configure(u,key.getText().toString().trim())){
                 a.toast(a.getString(R.string.relay_error));return;
             }
-            close();a.home();
+            a.home();edit();
         });
     }
 
@@ -183,23 +227,4 @@ final class Parents {
                 .setNegativeButton(a.getString(R.string.back),null).setPositiveButton(a.getString(R.string.enable),(d,i)->{kiosk.enter();a.home();}).show();
     }
 
-    boolean live(){return prefs.getBoolean("real",false)&&!kiosk.enabled()&&!kiosk.locked();}
-
-    void call(int who){
-        boolean real=live();
-        new AlertDialog.Builder(a).setTitle(a.getString(R.string.call_confirm,a.to(who)))
-                .setMessage(real?a.getString(R.string.real_call):a.getString(R.string.simulated_call))
-                .setNegativeButton(a.getString(R.string.back),null).setPositiveButton(a.getString(R.string.yes),(d,i)->{
-                    if(!real){a.toast(a.getString(R.string.trial));return;}
-                    if(!live())return;
-                    if(a.checkSelfPermission(Manifest.permission.CALL_PHONE)!=PackageManager.PERMISSION_GRANTED){
-                        a.requestPermissions(new String[]{Manifest.permission.CALL_PHONE},11);return;
-                    }
-                    String tel=prefs.getString("tel"+who,"");
-                    if(!tel.matches("[+][1-9][0-9]{6,14}"))return;
-                    try{
-                        a.getSystemService(TelecomManager.class).placeCall(Uri.fromParts("tel",tel,null),null);
-                    }catch(RuntimeException ex){a.toast(a.getString(R.string.call_failed));}
-                }).show();
-    }
 }

@@ -6,12 +6,11 @@
     <string name="to_dad">Dad</string>
     <string name="send_to">Send to %1$s</string>
     <string name="voice">Voice</string>
-    <string name="video">Video</string>
+    <string name="video">Video note</string>
     <string name="call">Call</string>
-    <string name="messages">Messages</string>
     <string name="parents">For parents</string>
     <string name="mode_kiosk">Kiosk · demo calls</string>
-    <string name="mode_live">SIM calls on</string>
+    <string name="mode_live">SIM · local notes</string>
     <string name="mode_demo">Demo · saved locally</string>
     <string name="relay_live">SIM · %1$s</string>
     <string name="relay_demo">Demo calls · %1$s</string>
@@ -56,7 +55,7 @@
     <string name="pin_invalid">Enter six digits</string>
     <string name="pin_wrong">Incorrect PIN</string>
     <string name="keystore_error">Key storage unavailable</string>
-    <string name="sim_calls">Use SIM calls outside kiosk mode</string>
+    <string name="sim_calls">Enable voice calls</string>
     <string name="relay_settings">Telegram messages · VPN</string>
     <string name="exit_kiosk">Exit kiosk mode</string>
     <string name="setup_kiosk">Set up kiosk mode</string>
@@ -98,4 +97,18 @@
     <string name="check_mom">Check Mom’s ID and bot chat</string>
     <string name="check_dad">Check Dad’s ID and bot chat</string>
     <string name="check_failed">Check VPN, relay version and bot token</string>
+    <string name="video_call">Video call</string>
+    <string name="video_confirm">Video call with %1$s?</string>
+    <string name="open_telegram">Telegram will open. Check the contact before confirming the call.</string>
+    <string name="call_settings">Numbers and calls</string>
+    <string name="voice_provider">Voice calls via</string>
+    <string name="video_calls">Enable Telegram video calls</string>
+    <string name="no_telegram">Install Telegram to make calls</string>
+    <string name="tg_installed">Telegram installed</string>
+    <string name="tg_warning">Calls open the full Telegram app outside kiosk mode. Sign in, add both numbers as contacts and include Telegram in the VPN. Always verify the contact.</string>
+    <string name="numbers">Numbers with country code</string>
+    <string name="mode_online">Telegram calls · local notes</string>
+    <string name="relay_online">Telegram · %1$s</string>
+    <string name="messages_for">Messages · %1$s</string>
+    <string name="choose_parent">Select recipient</string>
 </resources>

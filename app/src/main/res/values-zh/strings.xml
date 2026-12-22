@@ -6,12 +6,11 @@
     <string name="to_dad">爸爸</string>
     <string name="send_to">发给%1$s</string>
     <string name="voice">语音</string>
-    <string name="video">视频</string>
+    <string name="video">视频留言</string>
     <string name="call">打电话</string>
-    <string name="messages">消息</string>
     <string name="parents">家长设置</string>
     <string name="mode_kiosk">专用模式 · 模拟通话</string>
-    <string name="mode_live">已开启 SIM 卡通话</string>
+    <string name="mode_live">SIM · 消息仅存本机</string>
     <string name="mode_demo">演示模式 · 仅保存在本机</string>
     <string name="relay_live">SIM 卡通话 · %1$s</string>
     <string name="relay_demo">模拟通话 · %1$s</string>
@@ -56,7 +55,7 @@
     <string name="pin_invalid">请输入 6 位数字</string>
     <string name="pin_wrong">PIN 码有误</string>
     <string name="keystore_error">密钥库不可用</string>
-    <string name="sim_calls">退出专用模式后可用 SIM 卡通话</string>
+    <string name="sim_calls">开启语音通话</string>
     <string name="relay_settings">Telegram 消息 · VPN</string>
     <string name="exit_kiosk">退出专用模式</string>
     <string name="setup_kiosk">设置专用模式</string>
@@ -98,4 +97,18 @@
     <string name="check_mom">请检查妈妈的 ID 和机器人聊天</string>
     <string name="check_dad">请检查爸爸的 ID 和机器人聊天</string>
     <string name="check_failed">请检查 VPN、中继版本和机器人令牌</string>
+    <string name="video_call">视频通话</string>
+    <string name="video_confirm">要给%1$s打视频电话吗？</string>
+    <string name="open_telegram">将打开 Telegram，请先核对联系人再确认通话。</string>
+    <string name="call_settings">电话号码与通话</string>
+    <string name="voice_provider">语音通话方式</string>
+    <string name="video_calls">开启 Telegram 视频通话</string>
+    <string name="no_telegram">请安装 Telegram 才能通话</string>
+    <string name="tg_installed">已安装 Telegram</string>
+    <string name="tg_warning">在专用模式外，Telegram 通话会打开完整应用，可访问所有聊天。请先登录、添加两位联系人并确保 VPN 覆盖 Telegram。拨号前请核对联系人。</string>
+    <string name="numbers">含国家代码的号码</string>
+    <string name="mode_online">Telegram 通话 · 消息仅存本机</string>
+    <string name="relay_online">Telegram · %1$s</string>
+    <string name="messages_for">消息 · %1$s</string>
+    <string name="choose_parent">选择联系人</string>
 </resources>

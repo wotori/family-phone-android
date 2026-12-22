@@ -7,14 +7,13 @@
     <string name="send_to">Отправить %1$s</string>
     <string name="voice">Голос</string>
     <string name="video">Кружок</string>
-    <string name="call">Позвонить</string>
-    <string name="messages">Сообщения</string>
+    <string name="call">Звонок</string>
     <string name="parents">Для родителей</string>
     <string name="mode_kiosk">Киоск · пробные звонки</string>
-    <string name="mode_live">Звонки по SIM</string>
+    <string name="mode_live">SIM · записи на телефоне</string>
     <string name="mode_demo">Демо · без отправки</string>
     <string name="relay_live">SIM · %1$s</string>
-    <string name="relay_demo">Пробный звонок · %1$s</string>
+    <string name="relay_demo">Демо · %1$s</string>
     <string name="tap_call">Для звонка нажми кнопку ещё раз</string>
     <string name="tap_record">Для записи нажми кнопку ещё раз</string>
     <string name="record_seconds">● Запись %1$d / 20 с</string>
@@ -56,7 +55,7 @@
     <string name="pin_invalid">Введите шесть цифр</string>
     <string name="pin_wrong">Неверный PIN</string>
     <string name="keystore_error">Хранилище ключей недоступно</string>
-    <string name="sim_calls">Звонить по SIM вне киоска</string>
+    <string name="sim_calls">Включить аудиозвонки</string>
     <string name="relay_settings">Сообщения Telegram · VPN</string>
     <string name="exit_kiosk">Выйти из киоска</string>
     <string name="setup_kiosk">Настроить киоск</string>
@@ -98,4 +97,18 @@
     <string name="check_mom">Проверьте ID мамы и её чат с ботом</string>
     <string name="check_dad">Проверьте ID папы и его чат с ботом</string>
     <string name="check_failed">Проверьте VPN, версию шлюза и токен бота</string>
+    <string name="video_call">Видеозвонок</string>
+    <string name="video_confirm">Видеозвонок %1$s?</string>
+    <string name="open_telegram">Откроется Telegram. Перед звонком проверь, кому звонишь.</string>
+    <string name="call_settings">Номера и звонки</string>
+    <string name="voice_provider">Аудиозвонки через</string>
+    <string name="video_calls">Видеозвонки в Telegram</string>
+    <string name="no_telegram">Для звонков нужен Telegram</string>
+    <string name="tg_installed">Telegram установлен</string>
+    <string name="tg_warning">Вне киоска звонки через Telegram открывают все чаты. Войдите в аккаунт, добавьте оба номера в контакты и включите VPN для Telegram. Проверяйте получателя.</string>
+    <string name="numbers">Номера с кодом страны</string>
+    <string name="mode_online">Telegram · записи на телефоне</string>
+    <string name="relay_online">Telegram · %1$s</string>
+    <string name="messages_for">Сообщения · %1$s</string>
+    <string name="choose_parent">Выбор получателя</string>
 </resources>
